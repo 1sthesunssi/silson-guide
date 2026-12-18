@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실손 안내 만들기</title>
+<meta name="claude:search" content="실손의료비보험 고객 안내를 만드는 입력 화면. 고객 이름, 보험료, 납입 조건, 인수 결과, 가입 종류, 서명 방법을 넣으면 고객용 카드뉴스 링크와 카톡에 붙여 넣을 안내 문구가 바로 만들어지고 휴대폰 화면 미리보기가 옆에 보입니다. 보험 설계사용 제안서 생성기.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121416);--card:light-dark(#fff,#1c1f23);--ink:light-dark(#15181c,#eef0f3);--sub:light-dark(#5f6672,#a6adb8);--line:light-dark(#dfe2e7,#323840);--g:#3f8f4a;--gs:light-dark(#e9f4ea,#1d3322);--p:light-dark(#5b3fd6,#b9a8ff);--ps:light-dark(#f1edff,#2a2442);--r:light-dark(#d33a3f,#ff7a7e);--o:#e8710a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+header{background:var(--g);color:#fff}
+header .in{max-width:1240px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+header p{margin:2px 0 0;font-size:14px;opacity:.9}
+.reset{background:#fff;color:var(--g);border:0;border-radius:12px;font:700 15px Pretendard,sans-serif;padding:0 16px;height:44px;cursor:pointer}
+.reset.warn{background:#ffe9e9;color:#c62828}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.out{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.box h2{margin:0 0 12px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+.box h2 i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;font-size:14px}
+label.f{display:block;font-size:14px;font-weight:700;color:var(--sub);margin:0 0 5px}
+input,select,textarea{width:100%;font:16px Pretendard,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea{resize:vertical;line-height:1.45}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--p);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Pretendard,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.won{position:relative}.won input{padding-right:40px;font-size:20px;font-weight:800}.won span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--sub);font-weight:700}
+.units{display:grid;gap:8px}
+.unit{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.unit .nm{font-weight:700;font-size:15px}
+.unit input{grid-column:1/-1;min-height:40px;font-size:15px}
+.unit.h{background:#fff4e8}.unit.x{background:light-dark(#eceef1,#2a2e33)}
+@media (prefers-color-scheme:dark){.unit.h{background:#3a2a17}}
+:root[data-theme=dark] .unit.h{background:#3a2a17}:root[data-theme=light] .unit.h{background:#fff4e8}
+.sps{display:grid;gap:8px}
+.sp{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:8px;align-items:start}
+.sp button{height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--sub);font-size:18px;cursor:pointer}
+@media(max-width:520px){.sp{grid-template-columns:minmax(0,1fr) 44px}.sp textarea{grid-column:1/-1;grid-row:2}}
+.add{margin-top:10px;width:100%;min-height:46px;border-radius:12px;border:1.5px dashed var(--g);background:transparent;color:var(--g);font:700 15px Pretendard,sans-serif;cursor:pointer}
+.hint{font-size:13.5px;color:var(--sub);margin:8px 0 0}
+.out .box{border-color:light-dark(#cfc4fb,#4a3f7a)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{flex:1 1 140px;min-height:48px;border:0;border-radius:12px;background:var(--p);color:#fff;font:800 16px Pretendard,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:0 14px}
+.btn.ghost{background:var(--ps);color:var(--p)}
+.btn[disabled],.btn.off{opacity:.45;pointer-events:none}
+#link{font-size:13px;color:var(--sub);word-break:break-all;background:var(--bg);border-radius:12px;padding:10px 12px;max-height:84px;overflow:auto}
+#ktxt{min-height:240px;font-size:14px}
+.need{background:#fff4d6;color:#6b4a00;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 10px}
+.need:empty{display:none}
+.ok{color:var(--g);font-weight:700;font-size:14px;min-height:20px;margin:6px 0 0}
+.phone{margin:0 auto;width:100%;max-width:400px;aspect-ratio:9/18.5;max-height:780px;border:10px solid #1d1f23;border-radius:34px;overflow:hidden;background:#fff}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+</style>
+</head>
+<body>
+<header><div class="in"><div><h1>실손 안내 만들기</h1><p>입력하면 고객용 카드뉴스 링크와 카톡 문구가 바로 만들어져요</p></div><button class="reset" id="reset">새 고객</button></div></header>
+<main>
+<div class="form">
+  <section class="box"><h2><i>1</i>고객과 가입 종류</h2>
+    <label class="f" for="n">고객 이름</label><input id="n" autocomplete="off" placeholder="예: 홍길동">
+    <label class="f" style="margin-top:14px">가입 종류</label><div class="seg" id="t"></div>
+    <label class="f" for="pn" style="margin-top:14px">상품명 (제안서 그대로)</label><input id="pn">
+  </section>
+  <section class="box"><h2><i>2</i>보험료와 납입 조건</h2>
+    <label class="f" for="p">월 보험료</label><div class="won"><input id="p" inputmode="numeric" placeholder="20,610"><span>원</span></div>
+    <div class="grid" id="meta" style="margin-top:12px"></div>
+  </section>
+  <section class="box"><h2><i>3</i>담보별 인수 결과</h2>
+    <div class="units" id="units"></div>
+    <p class="hint">할증이면 표시 글(예: 1등급 할증)을 적어요. 가입불가인 담보는 표지에 회색으로 남고 세부 장에서는 빠져요.</p>
+  </section>
+  <section class="box"><h2><i>4</i>제안 특이사항</h2>
+    <div class="sps" id="sps"></div>
+    <button class="add" id="addsp">+ 특이사항 줄 추가</button>
+    <p class="hint">인수 결과 원문 그대로 적어 주세요. 순서: 가입 상품 → 심사 결과 → 가입불가 → 부담보. 줄마다 표시를 하나씩 골라요.</p>
+  </section>
+  <section class="box"><h2><i>5</i>서명 방법</h2>
+    <div class="seg" id="sg"></div>
+  </section>
+</div>
+<div class="out">
+  <section class="box"><h2>고객 링크</h2>
+    <p class="need" id="need"></p>
+    <div id="link">이름과 보험료를 넣으면 링크가 만들어져요.</div>
+    <div class="row"><button class="btn" id="cplink">링크 복사</button><a class="btn ghost" id="open" href="#" target="_blank" rel="noopener">고객 화면으로 열기</a></div>
+    <p class="ok" id="okl"></p>
+  </section>
+  <section class="box"><h2>카톡 안내 문구</h2>
+    <textarea id="ktxt" readonly></textarea>
+    <div class="row"><button class="btn" id="cpk">카톡 문구 복사</button></div>
+    <p class="ok" id="okk"></p>
+  </section>
+  <section class="box"><h2>미리보기</h2>
+    <div class="phone"><iframe id="pv" title="고객 화면 미리보기" sandbox="allow-scripts"></iframe></div>
+  </section>
+</div>
+</main>
+<script>
+const LOGO = "/*LOGO*/";
+const CARDS_CSS = /*CARDS_CSS_JSON*/;
+const VIEWER = "/*VIEWER_URL*/";
+/*RENDER_JS*/
+{
+const $ = id => document.getElementById(id);
+const KEY = 'silson-app-v1';
+const META5 = [['pay','납입방법','월납'],['mt','만기','5년'],['pt','납기','5년'],['rn','갱신','1년'],['age','최종보장연령','100세'],['gr','상해급수','1급']];
+const METAI = [['rn','갱신 주기','1년'],['rr','재가입 주기','3년'],['age','최종보장연령','100세'],['gr','상해급수','1급'],['job','직업','']];
+const fresh = () => ({n:'', t:'gen', pn:SS.TYPES.gen.prod, p:'', m:{}, s:{}, sp:[], sg:'phone', sgSet:false});
+let S = fresh();
+
+function load(saved) { if (saved && saved.t) S = Object.assign(fresh(), saved); paint(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+function paint() {
+  $('n').value = S.n; $('pn').value = S.pn; $('p').value = S.p ? Number(S.p).toLocaleString('ko-KR') : '';
+  $('t').innerHTML = Object.entries(SS.TYPES).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.t === k}">${v.label}</button>`).join('');
+  $('sg').innerHTML = Object.entries(SS.SIGNS).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.sg === k}">${v}</button>`).join('');
+  const M = S.t === 'ill' ? METAI : META5;
+  $('meta').innerHTML = M.map(([k, l, def]) => `<div><label class="f" for="m_${k}">${l}</label><input id="m_${k}" data-m="${k}" value="${SS.esc(S.m[k] ?? def)}"></div>`).join('');
+  M.forEach(([k, , def]) => { if (S.m[k] == null) S.m[k] = def; });
+  paintUnits(); paintSp(); update();
+}
+function paintUnits() {
+  $('units').innerHTML = SS.units(S.t).map(([k, l]) => {
+    const v = S.s[k] || '', mode = v === 'x' ? 'x' : v ? 'h' : 'n';
+    return `<div class="unit ${mode}" data-u="${k}"><span class="nm">${l}</span><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${mode==='n'?' selected':''}>정상</option><option value="h"${mode==='h'?' selected':''}>할증</option><option value="x"${mode==='x'?' selected':''}>가입불가</option></select>${mode === 'h' ? `<input data-ut="${k}" value="${SS.esc(v)}" aria-label="${l} 할증 표시">` : ''}</div>`;
+  }).join('');
+}
+function paintSp() {
+  const opts = Object.entries(SS.LABELS).map(([k, v]) => [k, v.t || '표시 없음']);
+  $('sps').innerHTML = S.sp.map((r, i) => `<div class="sp"><select data-sk="${i}" aria-label="표시">${opts.map(([k, t]) => `<option value="${k}"${r.k === k ? ' selected' : ''}>${t}</option>`).join('')}</select><textarea data-st="${i}" rows="2" aria-label="특이사항 원문">${SS.esc(r.t)}</textarea><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>`).join('') || '<p class="hint" style="margin:0">특이사항이 없으면 비워 두세요. 표지에 칸이 나오지 않아요.</p>';
+}
+
+let code = '', link = '', timer = 0, pvTimer = 0;
+function update() {
+  save();
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const miss = [!S.n.trim() && '고객 이름', !S.p && '월 보험료'].filter(Boolean);
+    $('need').textContent = miss.length ? miss.join(', ') + '을(를) 넣어 주세요.' : '';
+    if (!miss.length) {
+      code = await SS.encode(S); link = VIEWER + '#' + code;
+      $('link').textContent = link;
+    } else { link = ''; $('link').textContent = '이름과 보험료를 넣으면 링크가 만들어져요.'; }
+    $('cplink').disabled = !link; $('open').classList.toggle('off', !link); $('open').href = link || '#';
+    $('cpk').disabled = !link;
+    $('ktxt').value = SS.kakao(S, link || '(링크)');
+    clearTimeout(pvTimer); pvTimer = setTimeout(preview, 250);
+  }, 200);
+}
+function preview() {
+  const d = Object.assign({}, S, {n: S.n || '고객', p: S.p || '0'});
+  $('pv').srcdoc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><style>' + CARDS_CSS + '</style></head><body>' + SS.deck(d) + '<scr' + 'ipt>(' + SS.initDeck.toString() + ')(document)</scr' + 'ipt></body></html>';
+}
+
+function setType(t) {
+  if (S.t === t) return;
+  S.t = t; S.pn = SS.TYPES[t].prod; S.s = {}; S.m = {};
+  if (!S.sgSet) S.sg = SS.TYPES[t].sign;
+  if (t === 'ill' && !S.sp.some(r => (r.t || '').trim())) S.sp = SS.ILL_DEFAULT.map(r => Object.assign({}, r));
+  if (t !== 'ill' && S.sp.length === 3 && S.sp.every((r, i) => r.t === SS.ILL_DEFAULT[i].t)) S.sp = [];
+  paint();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.closest('#t')) setType(b.dataset.k);
+  else if (b.closest('#sg')) { S.sg = b.dataset.k; S.sgSet = true; paint(); }
+  else if (b.dataset.sd != null) { S.sp.splice(+b.dataset.sd, 1); paintSp(); update(); }
+});
+$('addsp').addEventListener('click', () => { S.sp.push({k: '', t: ''}); paintSp(); const t = document.querySelector(`[data-st="${S.sp.length - 1}"]`); t && t.focus(); });
+document.addEventListener('input', e => {
+  const el = e.target, ds = el.dataset;
+  if (el.id === 'n') S.n = el.value;
+  else if (el.id === 'pn') S.pn = el.value;
+  else if (el.id === 'p') { const v = el.value.replace(/[^\d]/g, ''); S.p = v; const pos = el.value.length; el.value = v ? Number(v).toLocaleString('ko-KR') : ''; }
+  else if (ds.m) S.m[ds.m] = el.value;
+  else if (ds.ut) S.s[ds.ut] = el.value || '할증';
+  else if (ds.st != null) S.sp[+ds.st].t = el.value;
+  else return;
+  update();
+});
+document.addEventListener('change', e => {
+  const el = e.target, ds = el.dataset;
+  if (ds.us) { S.s[ds.us] = el.value === 'x' ? 'x' : el.value === 'h' ? '1등급 할증' : ''; if (!S.s[ds.us]) delete S.s[ds.us]; paintUnits(); update(); }
+  else if (ds.sk != null) { S.sp[+ds.sk].k = el.value; update(); }
+});
+
+async function copy(text, okEl, ta) {
+  try { await navigator.clipboard.writeText(text); okEl.textContent = '복사했어요. 카톡에 붙여 넣으세요.'; }
+  catch (e) { if (ta) { ta.focus(); ta.select(); } okEl.textContent = '자동 복사가 막혔어요. 글이 선택되어 있으니 길게 눌러 복사해 주세요.'; }
+  setTimeout(() => okEl.textContent = '', 4000);
+}
+$('cplink').addEventListener('click', () => {
+  if (!link) return;
+  const r = document.createRange(); r.selectNodeContents($('link'));
+  copy(link, $('okl'), null).then(() => { if ($('okl').textContent.startsWith('자동')) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); } });
+});
+$('cpk').addEventListener('click', () => copy($('ktxt').value, $('okk'), $('ktxt')));
+let armed = false;
+$('reset').addEventListener('click', () => {
+  if (!armed) { armed = true; $('reset').textContent = '한 번 더 누르면 지워져요'; $('reset').classList.add('warn'); setTimeout(() => { armed = false; $('reset').textContent = '새 고객'; $('reset').classList.remove('warn'); }, 3000); return; }
+  armed = false; $('reset').textContent = '새 고객'; $('reset').classList.remove('warn');
+  S = fresh(); paint(); $('n').focus();
+});
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+const start = data => { let saved = data && data.t ? data : null; if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} } load(saved); };
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
