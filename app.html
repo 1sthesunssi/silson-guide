@@ -674,7 +674,6 @@ document.addEventListener('click', e => {
     const on = hasBu();
     if (b.dataset.bsw === '1' && !on) { S.sp.push({k: 'bu', t: '', b: '', gx: ''}); CK = false; paintSp(); update(); const t = document.querySelector(`[data-bp="${S.sp.length - 1}"]`); t && t.focus(); }
     else if (b.dataset.bsw === '0' && on) {
-      if (S.sp.some(r => r.k === 'bu' && r.b !== undefined && (r.t || '').trim()) && !confirm('입력한 부담보가 지워져요. 계속할까요?')) return;
       S.sp = S.sp.filter(r => !(r.k === 'bu' && r.b !== undefined)); CK = false; paintSp(); update();
     }
   }
