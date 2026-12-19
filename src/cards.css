@@ -390,3 +390,6 @@ header.cover h1 small{font-size:16px}
 .bubox{margin:10px 0 4px;background:#fff;border:2px solid #d32f2f;border-radius:16px;padding:10px 14px}
 .bubox b{display:block;color:#d32f2f;font-size:14px;font-weight:800;margin-bottom:4px}
 .bubox p{margin:2px 0 0;font-size:14.5px;font-weight:700;color:#111;line-height:1.4}
+.cb-msg{margin-top:12px;background:#fff;border:1.5px solid #cbbff6;border-radius:16px;padding:12px 14px}
+.cb-msg b{display:block;font-size:13px;color:#5b3fd6;font-weight:800;margin-bottom:3px}
+.cb-msg p{margin:0;font-size:14.5px;line-height:1.5;color:#222;font-weight:500;word-break:keep-all}

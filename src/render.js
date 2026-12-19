@@ -32,10 +32,9 @@ const LABELS = {
   ex:      {t:'보상제외', c:''},
   ill:     {t:'유병력',   c:'hz'}
 };
+const PICK = ['hz', 'bu', 'na', ''];
 const ILL_DEFAULT = [
-  {k:'ill', t:'가입 상품 : 유병력자 실손의료보험 (일반 실손의료보험 거절로 유병력자 실손 제안)'},
-  {k:'ok',  t:'부담보 부위없이 입,통원 의료비 지급'},
-  {k:'ex',  t:'약제비 없음 / 비급여 MRI. 비급여 주사제. 비급여 도수치료 보장 없음'}
+  {k:'', t:'가입 상품 : 유병력자 실손의료보험 (일반 실손의료보험 거절로 유병력자 실손 제안)'}
 ];
 
 function buBox(d) {
@@ -92,6 +91,7 @@ function cover(d) {
 ${specials(d)}
 </div>
 ${d.t === 'grp' ? '<div class="cb-notice"><span class="cb-bell">🔔</span><p>단체연계형 실손을 가입하기 위해서는 <b>퇴직예정원</b> or <b>경력증명서</b>를 제출해 주셔야 합니다!</p></div>' : ''}
+${(d.w || '').trim() ? `<div class="cb-msg"><b>담당자 한마디</b><p>${nl(d.w.trim())}</p></div>` : ''}
 <p class="cb-hint">옆으로 넘겨서 보세요 →</p>
 </div></div>`;
 }
@@ -197,6 +197,7 @@ function kakao(d, link) {
   const m = d.m || {}, L = [];
   const ill = d.t === 'ill';
   L.push('[DB손해보험_실손의료비보험 가입 안내]', '', `안녕하세요! ${d.n} 고객님!`, '실손의료비보험 제안사항을 정리해 드립니다.', '');
+  if ((d.w || '').trim()) L.push(d.w.trim(), '');
   L.push(`■ 상품명: ${d.pn || TYPES[d.t].prod}`, `■ 보험료: 월 ${won(d.p)}원`);
   L.push(ill ? `■ 갱신 ${m.rn || '1년'} / 재가입 ${m.rr || '3년'} / 최종보장연령 ${m.age || '100세'}` :
     `■ ${m.pay || '월납'} / 만기 ${m.mt || '5년'} / 납기 ${m.pt || '5년'} / 갱신 ${m.rn || '1년'} / 최종보장연령 ${m.age || '100세'}`);
@@ -252,6 +253,7 @@ function compact(d) {
   const m = {}; Object.entries(d.m || {}).forEach(([k, v]) => { if (v !== '' && v != null) m[k] = v; }); o.m = m;
   const s = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k]) s[k] = d.s[k]; }); if (Object.keys(s).length) o.s = s;
   const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
+  if ((d.w || '').trim()) o.w = d.w.trim();
   return o;
 }
 async function encode(d) {
@@ -274,5 +276,5 @@ function norm(d) {
   return d;
 }
 
-return {TYPES, SIGNS, UNITS5, UNITSI, units, LABELS, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
+return {TYPES, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
 })();

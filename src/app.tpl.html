@@ -78,9 +78,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <section class="box"><h2><i>4</i>제안 특이사항</h2>
     <div class="sps" id="sps"></div>
     <button class="add" id="addsp">+ 특이사항 줄 추가</button>
-    <p class="hint">인수 결과 원문 그대로 적어 주세요. 순서: 가입 상품 → 심사 결과 → 가입불가 → 부담보. 줄마다 표시를 하나씩 골라요.</p>
+    <p class="hint">인수 결과 원문 그대로 적어 주세요. 표시는 할증·부담보·가입불가 중에서 고르고, 해당 없으면 '표시 없음'으로 두세요.</p>
   </section>
-  <section class="box"><h2><i>5</i>서명 방법</h2>
+  <section class="box"><h2><i>5</i>고객에게 하고 싶은 말</h2>
+    <textarea id="w" rows="3" placeholder="예: 고객님, 말씀하신 내용 반영해서 설계했어요. 궁금한 점은 편하게 연락 주세요."></textarea>
+    <p class="hint">적으면 카드뉴스 첫 장과 카톡 문구 인사말 아래에 들어가요. 비워 두면 나오지 않아요.</p>
+  </section>
+  <section class="box"><h2><i>6</i>서명 방법</h2>
     <div class="seg" id="sg"></div>
   </section>
 </div>
@@ -111,14 +115,14 @@ const $ = id => document.getElementById(id);
 const KEY = 'silson-app-v1';
 const META5 = [['pay','납입방법','월납'],['mt','만기','5년'],['pt','납기','5년'],['rn','갱신','1년'],['age','최종보장연령','100세'],['gr','상해급수','1급']];
 const METAI = [['rn','갱신 주기','1년'],['rr','재가입 주기','3년'],['age','최종보장연령','100세'],['gr','상해급수','1급'],['job','직업','']];
-const fresh = () => ({n:'', t:'gen', pn:SS.TYPES.gen.prod, p:'', m:{}, s:{}, sp:[], sg:'phone', sgSet:false});
+const fresh = () => ({w:'', n:'', t:'gen', pn:SS.TYPES.gen.prod, p:'', m:{}, s:{}, sp:[], sg:'phone', sgSet:false});
 let S = fresh();
 
 function load(saved) { if (saved && saved.t) S = Object.assign(fresh(), saved); paint(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 function paint() {
-  $('n').value = S.n; $('pn').value = S.pn; $('p').value = S.p ? Number(S.p).toLocaleString('ko-KR') : '';
+  $('n').value = S.n; $('w').value = S.w || ''; $('pn').value = S.pn; $('p').value = S.p ? Number(S.p).toLocaleString('ko-KR') : '';
   $('t').innerHTML = Object.entries(SS.TYPES).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.t === k}">${v.label}</button>`).join('');
   $('sg').innerHTML = Object.entries(SS.SIGNS).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.sg === k}">${v}</button>`).join('');
   const M = S.t === 'ill' ? METAI : META5;
@@ -133,8 +137,8 @@ function paintUnits() {
   }).join('');
 }
 function paintSp() {
-  const opts = Object.entries(SS.LABELS).map(([k, v]) => [k, v.t || '표시 없음']);
-  $('sps').innerHTML = S.sp.map((r, i) => `<div class="sp"><select data-sk="${i}" aria-label="표시">${opts.map(([k, t]) => `<option value="${k}"${r.k === k ? ' selected' : ''}>${t}</option>`).join('')}</select><textarea data-st="${i}" rows="2" aria-label="특이사항 원문">${SS.esc(r.t)}</textarea><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>`).join('') || '<p class="hint" style="margin:0">특이사항이 없으면 비워 두세요. 표지에 칸이 나오지 않아요.</p>';
+  const optsFor = cur => [...SS.PICK, ...(SS.PICK.includes(cur) ? [] : [cur])].map(k => [k, (SS.LABELS[k] || SS.LABELS['']).t || '표시 없음']);
+  $('sps').innerHTML = S.sp.map((r, i) => `<div class="sp"><select data-sk="${i}" aria-label="표시">${optsFor(r.k || '').map(([k, t]) => `<option value="${k}"${r.k === k ? ' selected' : ''}>${t}</option>`).join('')}</select><textarea data-st="${i}" rows="2" aria-label="특이사항 원문">${SS.esc(r.t)}</textarea><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>`).join('') || '<p class="hint" style="margin:0">특이사항이 없으면 비워 두세요. 표지에 칸이 나오지 않아요.</p>';
 }
 
 let code = '', link = '', timer = 0, pvTimer = 0;
@@ -164,7 +168,7 @@ function setType(t) {
   S.t = t; S.pn = SS.TYPES[t].prod; S.s = {}; S.m = {};
   if (!S.sgSet) S.sg = SS.TYPES[t].sign;
   if (t === 'ill' && !S.sp.some(r => (r.t || '').trim())) S.sp = SS.ILL_DEFAULT.map(r => Object.assign({}, r));
-  if (t !== 'ill' && S.sp.length === 3 && S.sp.every((r, i) => r.t === SS.ILL_DEFAULT[i].t)) S.sp = [];
+  if (t !== 'ill' && S.sp.length === SS.ILL_DEFAULT.length && S.sp.every((r, i) => r.t === SS.ILL_DEFAULT[i].t)) S.sp = [];
   paint();
 }
 
@@ -179,6 +183,7 @@ document.addEventListener('input', e => {
   const el = e.target, ds = el.dataset;
   if (el.id === 'n') S.n = el.value;
   else if (el.id === 'pn') S.pn = el.value;
+  else if (el.id === 'w') S.w = el.value;
   else if (el.id === 'p') { const v = el.value.replace(/[^\d]/g, ''); S.p = v; const pos = el.value.length; el.value = v ? Number(v).toLocaleString('ko-KR') : ''; }
   else if (ds.m) S.m[ds.m] = el.value;
   else if (ds.ut) S.s[ds.ut] = el.value || '할증';
