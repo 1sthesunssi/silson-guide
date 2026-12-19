@@ -259,6 +259,7 @@ $('reset').addEventListener('click', () => {
 });
 
 /* ---------- 저장 ---------- */
+let DL = null; try { window.claude?.use?.('downloads').then(d => { DL = d; }, () => {}); } catch (e) {}
 const SKEY = 'silson-saved-v1';
 let SAVED = []; try { SAVED = JSON.parse(localStorage.getItem(SKEY) || '[]') || []; } catch (e) {}
 const putSaved = () => { try { localStorage.setItem(SKEY, JSON.stringify(SAVED)); return true; } catch (e) { return false; } };
@@ -287,11 +288,14 @@ $('svkeep').addEventListener('click', () => {
 });
 $('svhtml').addEventListener('click', () => {
   if (!ready()) return;
+  const html = fileHtml(false), name = fname() + '.html';
+  const dl = DL;
+  if (dl) { dl.save({filename: name, data: html}).then(() => msg('HTML 파일을 저장했어요. 다운로드 폴더에서 열면 카드뉴스가 그대로 보여요.'), () => msg('저장이 취소됐어요.')); return; }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([fileHtml(false)], {type: 'text/html'}));
-  a.download = fname() + '.html'; document.body.appendChild(a); a.click(); a.remove();
+  a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  msg('HTML 파일을 내려받았어요. 다운로드 폴더에서 열면 카드뉴스가 그대로 보여요. 안 받아졌다면 아래 공유용 앱에서 받아 주세요.');
+  msg('HTML 파일을 내려받았어요. 다운로드 폴더에서 열면 카드뉴스가 그대로 보여요.');
 });
 $('svpdf').addEventListener('click', () => {
   if (!ready()) return;
