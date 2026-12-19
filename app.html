@@ -184,6 +184,10 @@ header .in{position:relative;padding-right:64px}.gear{position:absolute;top:10px
     <div id="whys"></div>
     <p class="hint">할증·가입불가를 고르면 사유 칸이 나와요. 가입불가 담보는 표지에 회색으로 남고 세부 장에서는 빠져요.</p>
   </section>
+  <section class="box" id="secil" hidden><h2><i>4</i>유병력자 가입 사유</h2>
+    <p class="uhint" style="margin:0 0 8px">일반 실손이 아니라 <b>유병력자 실손으로 가입하는 이유</b>를 써 주세요. 고객 카드에 나가요.</p>
+    <textarea id="why_il" data-ur="il" rows="3" placeholder="예: 고혈압 약 복용 중으로 일반 실손 인수 거절 (인수 결과 원문 그대로)"></textarea>
+  </section>
   <section class="box hi4" id="sec4"><h2><i>4</i>부담보 <small class="hl">꼭 확인!</small></h2>
     <div class="bsw" id="bsw"><button type="button" data-bsw="0">부담보 없음</button><button type="button" data-bsw="1" class="y">부담보 있음</button></div>
     <div class="sps" id="sps"></div>
@@ -278,9 +282,10 @@ function spRows(d) {
     auto.push({k: kind, t: Object.entries(groups).map(([tag, ls]) => `${ls.join(', ')} ${tag}`).join(' / ')});
     auto.push({k: 'w' + kind, t: why});
   });
+  if (d.t === 'ill' && (rs.il || '').trim()) auto.push({k: 'wil', t: rs.il.trim()});
   const rank = r => ({na: 1, wna: 1, hz: 2, whz: 2, bu: 3})[r.k] || 0;
   const base = (d.sp || []).filter(r => (r.t || '').trim() && !(r.t.trim() === ILL_DEFAULT[0].t && !r.k) && !(isIll(d.t) && r.k === 'bu'));
-  if (isIll(d.t)) base.unshift(Object.assign({}, ILL_DEFAULT[0]));
+  if (d.t === 'ill') base.unshift(Object.assign({}, ILL_DEFAULT[0]));
   return [...base, ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 
@@ -289,6 +294,7 @@ const LABELS = {
   '':      {t:'',        c:'sp'},
   hz:      {t:'할증',     c:'hz'},
   whz:     {t:'할증 사유', c:'hz'},
+  wil:     {t:'유병력자 가입 사유', c:'na'},
   wna:     {t:'가입불가 사유', c:'na'},
   na:      {t:'가입불가', c:'na'},
   bu:      {t:'부담보',   c:''},
@@ -517,7 +523,7 @@ function compact(d) {
   if ((d.m || {}).gr) o.m = {gr: d.m.gr};
   const s = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k]) s[k] = d.s[k]; }); if (Object.keys(s).length) o.s = s;
   const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => r.t.trim() === ILL_DEFAULT[0].t && !r.k ? 0 : [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
-  const r = {}, sv = Object.values(o.s || {}); if (sv.includes('x') && ((d.r || {}).na || '').trim()) r.na = d.r.na.trim(); if (sv.some(v => v !== 'x') && ((d.r || {}).hz || '').trim()) r.hz = d.r.hz.trim(); if (Object.keys(r).length) o.r = r;
+  const r = {}, sv = Object.values(o.s || {}); if (sv.includes('x') && ((d.r || {}).na || '').trim()) r.na = d.r.na.trim(); if (sv.some(v => v !== 'x') && ((d.r || {}).hz || '').trim()) r.hz = d.r.hz.trim(); if (d.t === 'ill' && ((d.r || {}).il || '').trim()) r.il = d.r.il.trim(); if (Object.keys(r).length) o.r = r;
   if ((d.w || '').trim()) o.w = d.w.trim();
   const am = {}, A0 = amo({}), dk = amo(d); (isIll(d.t) ? AMK.ill : AMK.five).forEach(k => { if (dk[k] !== A0[k]) am[k] = dk[k]; }); if (Object.keys(am).length) o.am = am;
   const g = ag(d), gd = {}; Object.keys(AG).forEach(k => { if (g[k] !== AG[k]) gd[k] = g[k]; }); if (Object.keys(gd).length) o.ag = gd;
@@ -541,7 +547,7 @@ function norm(d) {
   if (!TYPES[d.t]) d.t = 'gen';
   d.m = Object.assign({}, fixed(d.t), {gr: ((d.m || {}).gr || '').trim() || '1급'});
   if (Array.isArray(d.sp)) d.sp = d.sp.map(r => r === 0 ? Object.assign({}, ILL_DEFAULT[0]) : Array.isArray(r) ? {k: r[0], t: r[1]} : r);
-  { const am = {}, x = d.am || {}; [['gi','go'],['ji','jo']].forEach(([a, b]) => { const i = Math.round(Number(x[a])), o = Math.round(Number(x[b])); if (LIM[i] === o && d.t !== 'ill') { am[a] = i; am[b] = o; } }); d.am = am; }
+  { const am = {}, x = d.am || {}; [['gi','go'],['ji','jo']].forEach(([a, b]) => { const i = Math.round(Number(x[a])), o = Math.round(Number(x[b])); if (LIM[i] === o && !isIll(d.t)) { am[a] = i; am[b] = o; } }); d.am = am; }
   d.ag = ag(d);
   d.sg = SIGNS[d.sg] ? d.sg : TYPES[d.t].sign;
   return d;
@@ -581,7 +587,7 @@ function paint() {
   const F = SS.fixed(S.t);
   if (!S.m.gr) S.m.gr = '1급';
   $('meta').innerHTML = `<div class="fix">${S.t ? '' : '<b>상품 종류를 고르면 맞게 바뀌어요</b>'}<span>${F.pay}</span><span>갱신 주기 ${F.rn}</span><span>만기 ${F.mt} / 납기 ${F.pt}</span><span>재가입 주기 ${F.rr}</span><span>최종보장연령 ${F.age}</span></div><div class="r2"><div><label class="f" for="m_gr">상해급수</label><select id="m_gr" data-m="gr">${['1급', '2급', '3급', ...(['1급', '2급', '3급'].includes(S.m.gr) ? [] : [S.m.gr])].map(v => `<option value="${SS.esc(v)}"${S.m.gr === v ? ' selected' : ''}>${SS.esc(v)}</option>`).join('')}</select></div><div><label class="f" for="m_am">가입 금액</label><select id="m_am"><option value="5000">5천만원</option><option value="3000">3천만원</option><option value="1000">1천만원</option></select></div></div><p class="uhint" id="amn" style="margin:6px 0 0"></p>`;
-  $('sec4').hidden = SS.isIll(S.t);
+  $('sec4').hidden = SS.isIll(S.t); $('secil').hidden = S.t !== 'ill'; if (S.t === 'ill') $('why_il').value = (S.r || {}).il || '';
   { let n = 0; document.querySelectorAll('main section.box:not([hidden]) > h2 > i').forEach(i => { i.textContent = ++n; }); }
   CK = false; paintUnits(); paintAm(); paintSp(); update();
 }

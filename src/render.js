@@ -50,9 +50,10 @@ function spRows(d) {
     auto.push({k: kind, t: Object.entries(groups).map(([tag, ls]) => `${ls.join(', ')} ${tag}`).join(' / ')});
     auto.push({k: 'w' + kind, t: why});
   });
+  if (d.t === 'ill' && (rs.il || '').trim()) auto.push({k: 'wil', t: rs.il.trim()});
   const rank = r => ({na: 1, wna: 1, hz: 2, whz: 2, bu: 3})[r.k] || 0;
   const base = (d.sp || []).filter(r => (r.t || '').trim() && !(r.t.trim() === ILL_DEFAULT[0].t && !r.k) && !(isIll(d.t) && r.k === 'bu'));
-  if (isIll(d.t)) base.unshift(Object.assign({}, ILL_DEFAULT[0]));
+  if (d.t === 'ill') base.unshift(Object.assign({}, ILL_DEFAULT[0]));
   return [...base, ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 
@@ -61,6 +62,7 @@ const LABELS = {
   '':      {t:'',        c:'sp'},
   hz:      {t:'할증',     c:'hz'},
   whz:     {t:'할증 사유', c:'hz'},
+  wil:     {t:'유병력자 가입 사유', c:'na'},
   wna:     {t:'가입불가 사유', c:'na'},
   na:      {t:'가입불가', c:'na'},
   bu:      {t:'부담보',   c:''},
@@ -289,7 +291,7 @@ function compact(d) {
   if ((d.m || {}).gr) o.m = {gr: d.m.gr};
   const s = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k]) s[k] = d.s[k]; }); if (Object.keys(s).length) o.s = s;
   const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => r.t.trim() === ILL_DEFAULT[0].t && !r.k ? 0 : [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
-  const r = {}, sv = Object.values(o.s || {}); if (sv.includes('x') && ((d.r || {}).na || '').trim()) r.na = d.r.na.trim(); if (sv.some(v => v !== 'x') && ((d.r || {}).hz || '').trim()) r.hz = d.r.hz.trim(); if (Object.keys(r).length) o.r = r;
+  const r = {}, sv = Object.values(o.s || {}); if (sv.includes('x') && ((d.r || {}).na || '').trim()) r.na = d.r.na.trim(); if (sv.some(v => v !== 'x') && ((d.r || {}).hz || '').trim()) r.hz = d.r.hz.trim(); if (d.t === 'ill' && ((d.r || {}).il || '').trim()) r.il = d.r.il.trim(); if (Object.keys(r).length) o.r = r;
   if ((d.w || '').trim()) o.w = d.w.trim();
   const am = {}, A0 = amo({}), dk = amo(d); (isIll(d.t) ? AMK.ill : AMK.five).forEach(k => { if (dk[k] !== A0[k]) am[k] = dk[k]; }); if (Object.keys(am).length) o.am = am;
   const g = ag(d), gd = {}; Object.keys(AG).forEach(k => { if (g[k] !== AG[k]) gd[k] = g[k]; }); if (Object.keys(gd).length) o.ag = gd;
@@ -313,7 +315,7 @@ function norm(d) {
   if (!TYPES[d.t]) d.t = 'gen';
   d.m = Object.assign({}, fixed(d.t), {gr: ((d.m || {}).gr || '').trim() || '1급'});
   if (Array.isArray(d.sp)) d.sp = d.sp.map(r => r === 0 ? Object.assign({}, ILL_DEFAULT[0]) : Array.isArray(r) ? {k: r[0], t: r[1]} : r);
-  { const am = {}, x = d.am || {}; [['gi','go'],['ji','jo']].forEach(([a, b]) => { const i = Math.round(Number(x[a])), o = Math.round(Number(x[b])); if (LIM[i] === o && d.t !== 'ill') { am[a] = i; am[b] = o; } }); d.am = am; }
+  { const am = {}, x = d.am || {}; [['gi','go'],['ji','jo']].forEach(([a, b]) => { const i = Math.round(Number(x[a])), o = Math.round(Number(x[b])); if (LIM[i] === o && !isIll(d.t)) { am[a] = i; am[b] = o; } }); d.am = am; }
   d.ag = ag(d);
   d.sg = SIGNS[d.sg] ? d.sg : TYPES[d.t].sign;
   return d;

@@ -183,6 +183,10 @@ header .in{position:relative;padding-right:64px}.gear{position:absolute;top:10px
     <div id="whys"></div>
     <p class="hint">할증·가입불가를 고르면 사유 칸이 나와요. 가입불가 담보는 표지에 회색으로 남고 세부 장에서는 빠져요.</p>
   </section>
+  <section class="box" id="secil" hidden><h2><i>4</i>유병력자 가입 사유</h2>
+    <p class="uhint" style="margin:0 0 8px">일반 실손이 아니라 <b>유병력자 실손으로 가입하는 이유</b>를 써 주세요. 고객 카드에 나가요.</p>
+    <textarea id="why_il" data-ur="il" rows="3" placeholder="예: 고혈압 약 복용 중으로 일반 실손 인수 거절 (인수 결과 원문 그대로)"></textarea>
+  </section>
   <section class="box hi4" id="sec4"><h2><i>4</i>부담보 <small class="hl">꼭 확인!</small></h2>
     <div class="bsw" id="bsw"><button type="button" data-bsw="0">부담보 없음</button><button type="button" data-bsw="1" class="y">부담보 있음</button></div>
     <div class="sps" id="sps"></div>
@@ -257,7 +261,7 @@ function paint() {
   const F = SS.fixed(S.t);
   if (!S.m.gr) S.m.gr = '1급';
   $('meta').innerHTML = `<div class="fix">${S.t ? '' : '<b>상품 종류를 고르면 맞게 바뀌어요</b>'}<span>${F.pay}</span><span>갱신 주기 ${F.rn}</span><span>만기 ${F.mt} / 납기 ${F.pt}</span><span>재가입 주기 ${F.rr}</span><span>최종보장연령 ${F.age}</span></div><div class="r2"><div><label class="f" for="m_gr">상해급수</label><select id="m_gr" data-m="gr">${['1급', '2급', '3급', ...(['1급', '2급', '3급'].includes(S.m.gr) ? [] : [S.m.gr])].map(v => `<option value="${SS.esc(v)}"${S.m.gr === v ? ' selected' : ''}>${SS.esc(v)}</option>`).join('')}</select></div><div><label class="f" for="m_am">가입 금액</label><select id="m_am"><option value="5000">5천만원</option><option value="3000">3천만원</option><option value="1000">1천만원</option></select></div></div><p class="uhint" id="amn" style="margin:6px 0 0"></p>`;
-  $('sec4').hidden = SS.isIll(S.t);
+  $('sec4').hidden = SS.isIll(S.t); $('secil').hidden = S.t !== 'ill'; if (S.t === 'ill') $('why_il').value = (S.r || {}).il || '';
   { let n = 0; document.querySelectorAll('main section.box:not([hidden]) > h2 > i').forEach(i => { i.textContent = ++n; }); }
   CK = false; paintUnits(); paintAm(); paintSp(); update();
 }
