@@ -664,27 +664,29 @@ function kakao(d, link) {
 const ALPHA = '0123456789abcdefghijklmnopqrstuv';
 function b32(bytes) { let s = '', v = 0, b = 0; for (const x of bytes) { v = (v << 8) | x; b += 8; while (b >= 5) { s += ALPHA[(v >>> (b - 5)) & 31]; b -= 5; } v &= (1 << b) - 1; } if (b) s += ALPHA[(v << (5 - b)) & 31]; return s; }
 function unb32(s) { const out = []; let v = 0, b = 0; for (const c of s) { const i = ALPHA.indexOf(c); if (i < 0) throw new Error('bad'); v = (v << 5) | i; b += 5; if (b >= 8) { out.push((v >>> (b - 8)) & 255); b -= 8; } v &= (1 << b) - 1; } return new Uint8Array(out); }
+function b64(bytes) { let s = ''; for (const x of bytes) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); const t = atob(s + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(t, c => c.charCodeAt(0)); }
 async function pipe(bytes, Stream, fmt) { const r = new Blob([bytes]).stream().pipeThrough(new Stream(fmt)); return new Uint8Array(await new Response(r).arrayBuffer()); }
 function compact(d) {
   const o = {v:1, n:d.n, t:d.t, p:String(d.p || '').replace(/[^\d]/g, ''), sg:d.sg};
   if (d.pn && d.pn !== TYPES[d.t].prod) o.pn = d.pn;
   if ((d.m || {}).gr) o.m = {gr: d.m.gr};
   const s = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k]) s[k] = d.s[k]; }); if (Object.keys(s).length) o.s = s;
-  const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
+  const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => r.t.trim() === ILL_DEFAULT[0].t && !r.k ? 0 : [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
   if ((d.w || '').trim()) o.w = d.w.trim();
   const g = ag(d), gd = {}; Object.keys(AG).forEach(k => { if (g[k] !== AG[k]) gd[k] = g[k]; }); if (Object.keys(gd).length) o.ag = gd;
   return o;
 }
 async function encode(d) {
   const raw = new TextEncoder().encode(JSON.stringify(compact(d)));
-  if (typeof CompressionStream === 'function') { try { return 'z' + b32(await pipe(raw, CompressionStream, 'deflate-raw')); } catch (e) {} }
+  if (typeof CompressionStream === 'function') { try { return 'y' + b64(await pipe(raw, CompressionStream, 'deflate-raw')); } catch (e) {} }
   return 'u' + b32(raw);
 }
 async function decode(h) {
   h = (h || '').replace(/^#/, '');
-  if (!/^[zu][0-9a-v]+$/.test(h)) return null;
-  let bytes = unb32(h.slice(1));
-  if (h[0] === 'z') bytes = await pipe(bytes, DecompressionStream, 'deflate-raw');
+  if (!/^([zu][0-9a-v]+|y[A-Za-z0-9_-]+)$/.test(h)) return null;
+  let bytes = h[0] === 'y' ? unb64(h.slice(1)) : unb32(h.slice(1));
+  if (h[0] !== 'u') bytes = await pipe(bytes, DecompressionStream, 'deflate-raw');
   return norm(JSON.parse(new TextDecoder().decode(bytes)));
 }
 function norm(d) {
@@ -692,7 +694,7 @@ function norm(d) {
   d.tOk = !!TYPES[d.t];
   if (!TYPES[d.t]) d.t = 'gen';
   d.m = Object.assign({}, fixed(d.t), {gr: ((d.m || {}).gr || '').trim() || '1급'});
-  if (Array.isArray(d.sp) && d.sp.length && Array.isArray(d.sp[0])) d.sp = d.sp.map(([k, t]) => ({k, t}));
+  if (Array.isArray(d.sp)) d.sp = d.sp.map(r => r === 0 ? Object.assign({}, ILL_DEFAULT[0]) : Array.isArray(r) ? {k: r[0], t: r[1]} : r);
   d.ag = ag(d);
   d.sg = SIGNS[d.sg] ? d.sg : TYPES[d.t].sign;
   if (d.t === 'grp') d.sg = 'web';
