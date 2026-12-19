@@ -284,7 +284,7 @@ const ILL_DEFAULT = [
 function buBox(d) {
   const rows = (d.sp || []).filter(r => r.k === 'bu' && (r.t || '').trim());
   if (!rows.length) return '';
-  return `<div class="bubox"><b>⚠ 부담보 · 이 부위는 보장 제외</b>${rows.map(r => `<p>${nl(r.t.trim())}</p>`).join('')}</div>`;
+  return `<div class="bubox"><b>⚠ 부담보</b><p>${rows.map(r => nl(r.t.trim().replace(/\s*부담보\s*$/, '') || r.t.trim())).join(' / ')}</p></div>`;
 }
 const st = (d, k) => { const v = (d.s || {})[k] || ''; return v === 'x' ? {x:true} : v ? {h:v} : {}; };
 const tg = o => o.h ? `<span class="tg">${esc(o.h)}</span>` : '';
@@ -596,7 +596,7 @@ function paintCk() {
   $('ckl').innerHTML = bl + (d.length ? `<p class="df">⚠ 기본 금액에서 바꾼 것 ${d.length}개<br>${d.join(' · ')}<br><b>고객 링크는 새 버전이에요. 고객용 페이지가 업데이트돼 있어야 열려요.</b></p>` : '<p class="same">금액은 기본값 그대로예요. 제안서 금액과 같은지 꼭 보세요.</p>');
   $('ck').checked = CK;
 }
-const buText = r => { const g = (r.gx || '').trim(); return [(r.b || '').trim(), g, '부담보'].filter(Boolean).join(' '); };
+const buText = r => { const g = (r.gx || '').trim(); return [(r.b || '').trim(), g].filter(Boolean).join(' '); };
 function paintSp() {
   const optsFor = cur => [...SS.PICK, ...(SS.PICK.includes(cur) ? [] : [cur])].map(k => [k, (SS.LABELS[k] || SS.LABELS['']).t || '표시 없음']);
   $('sps').innerHTML = S.sp.map((r, i) => r.k === 'bu' && r.b !== undefined ? `<div class="bur" data-bi="${i}"><div class="bh"><b>부담보</b><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>

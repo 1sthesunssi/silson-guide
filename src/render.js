@@ -69,7 +69,7 @@ const ILL_DEFAULT = [
 function buBox(d) {
   const rows = (d.sp || []).filter(r => r.k === 'bu' && (r.t || '').trim());
   if (!rows.length) return '';
-  return `<div class="bubox"><b>⚠ 부담보 · 이 부위는 보장 제외</b>${rows.map(r => `<p>${nl(r.t.trim())}</p>`).join('')}</div>`;
+  return `<div class="bubox"><b>⚠ 부담보</b><p>${rows.map(r => nl(r.t.trim().replace(/\s*부담보\s*$/, '') || r.t.trim())).join(' / ')}</p></div>`;
 }
 const st = (d, k) => { const v = (d.s || {})[k] || ''; return v === 'x' ? {x:true} : v ? {h:v} : {}; };
 const tg = o => o.h ? `<span class="tg">${esc(o.h)}</span>` : '';
