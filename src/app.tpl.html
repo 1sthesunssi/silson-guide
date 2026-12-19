@@ -146,6 +146,7 @@ input,select,textarea{font-size:14.5px;padding:6px 10px;min-height:36px;border-r
 .hi4 .bur{border:1.5px solid var(--line);background:var(--card)}
 .hi4 .bur .bh b{color:var(--ink)}
 .hi4 .add.bu{border:1.5px dashed var(--line);color:var(--sub);background:transparent}
+.bur .rw{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:6px;margin-top:6px}.bur .rw .f{margin:0;font-weight:800}.bur .rw input{min-height:42px}
 </style>
 </head>
 <body>
@@ -296,9 +297,9 @@ const buText = r => { const g = (r.gx || '').trim(); return [(r.b || '').trim(),
 function paintSp() {
   const optsFor = cur => [...SS.PICK, ...(SS.PICK.includes(cur) ? [] : [cur])].map(k => [k, (SS.LABELS[k] || SS.LABELS['']).t || '표시 없음']);
   $('sps').innerHTML = S.sp.map((r, i) => r.k === 'bu' && r.b !== undefined ? `<div class="bur" data-bi="${i}"><div class="bh"><b>부담보</b><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>
-    <label class="f">부위</label><input data-bp="${i}" value="${SS.esc(r.b || '')}" placeholder="예: 위, 대장, 척추(디스크), 손목" autocomplete="off">
-    <label class="f">기간</label><input data-bgx="${i}" value="${SS.esc(r.gx || '')}" placeholder="예: 5년간, 6개월간, 가입 후 3년 6개월간" autocomplete="off">
-    <p class="bprev">고객 카드: <b id="bp_${i}">${SS.esc(buText(r))}</b></p></div>`
+    <div class="rw"><label class="f">부위</label><input data-bp="${i}" value="${SS.esc(r.b || '')}" placeholder="예: 위, 대장, 척추, 손목" autocomplete="off"></div>
+    <div class="rw"><label class="f">기간</label><input data-bgx="${i}" value="${SS.esc(r.gx || '')}" placeholder="예: 5년간, 6개월간" autocomplete="off"></div>
+    </div>`
     : `<div class="sp"><select data-sk="${i}" aria-label="표시">${optsFor(r.k || '').map(([k, t]) => `<option value="${k}"${r.k === k ? ' selected' : ''}>${t}</option>`).join('')}</select><textarea data-st="${i}" rows="2" aria-label="특이사항 원문">${SS.esc(r.t)}</textarea><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>`).join('') || '<p class="hint" style="margin:0">부담보가 없으면 "부담보 없음"으로 두세요. 카드에 아무것도 나오지 않아요.</p>';
   paintBsw();
 }
