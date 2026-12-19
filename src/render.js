@@ -45,16 +45,21 @@ function spRows(d) {
     const why = (rs[kind] || '').trim(); if (!why) return;
     const us = units(d.t).filter(([k]) => kind === 'na' ? s[k] === 'x' : s[k] && s[k] !== 'x'); if (!us.length) return;
     const groups = {}; us.forEach(([k, l]) => { const tag = kind === 'na' ? '가입불가' : s[k]; (groups[tag] = groups[tag] || []).push(l); });
-    auto.push({k: kind, t: Object.entries(groups).map(([tag, ls]) => `${ls.join(', ')} ${tag}`).join(' / ') + ' : ' + why});
+    auto.push({k: kind, t: Object.entries(groups).map(([tag, ls]) => `${ls.join(', ')} ${tag}`).join(' / ')});
+    auto.push({k: 'w' + kind, t: why});
   });
-  const rank = r => ({na: 1, hz: 2, bu: 3})[r.k] || 0;
-  return [...(d.sp || []).filter(r => (r.t || '').trim()), ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+  const rank = r => ({na: 1, wna: 1, hz: 2, whz: 2, bu: 3})[r.k] || 0;
+  const base = (d.sp || []).filter(r => (r.t || '').trim() && !(r.t.trim() === ILL_DEFAULT[0].t && !r.k));
+  if (d.t === 'ill') base.unshift(Object.assign({}, ILL_DEFAULT[0]));
+  return [...base, ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 
 /* 특이사항 표시 */
 const LABELS = {
   '':      {t:'',        c:'sp'},
   hz:      {t:'할증',     c:'hz'},
+  whz:     {t:'할증 사유', c:'hz'},
+  wna:     {t:'가입불가 사유', c:'na'},
   na:      {t:'가입불가', c:'na'},
   bu:      {t:'부담보',   c:''},
   ok:      {t:'보장',     c:'ok'},
