@@ -31,6 +31,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .seg button{flex:1 1 auto;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Pretendard,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
 .won{position:relative}.won input{padding-right:40px;font-size:20px;font-weight:800}.won span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--sub);font-weight:700}
+.fix{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.fix b{width:100%;font-size:13px;color:var(--sub)}.fix span{background:var(--gs);color:var(--g);font-weight:700;font-size:15px;border-radius:10px;padding:6px 10px}
+#meta>div:last-child{max-width:200px}
 .units{display:grid;gap:8px}
 .unit{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--bg)}
 .unit .nm{font-weight:700;font-size:15px}
@@ -70,7 +72,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </section>
   <section class="box"><h2><i>2</i>보험료와 납입 조건</h2>
     <label class="f" for="p">월 보험료</label><div class="won"><input id="p" inputmode="numeric" placeholder="예: 20610"><span>원</span></div>
-    <div class="grid" id="meta" style="margin-top:12px"></div>
+    <label class="f" style="margin-top:14px">납입 조건 (상품에 따라 자동)</label><div id="meta"></div>
   </section>
   <section class="box"><h2><i>3</i>담보별 인수 결과</h2>
     <div class="units" id="units"></div>
@@ -115,8 +117,6 @@ const VIEWER = "/*VIEWER_URL*/";
 {
 const $ = id => document.getElementById(id);
 const KEY = 'silson-app-v1';
-const META5 = [['pay','납입방법','월납'],['mt','만기','5년'],['pt','납기','5년'],['rn','갱신','1년'],['age','최종보장연령','100세'],['gr','상해급수','1급']];
-const METAI = [['rn','갱신 주기','1년'],['rr','재가입 주기','3년'],['age','최종보장연령','100세'],['gr','상해급수','1급'],['job','직업','']];
 const fresh = () => ({w:'', n:'', t:'', pn:'', p:'', m:{}, s:{}, sp:[], sg:'phone', sgSet:false});
 let S = fresh();
 
@@ -127,10 +127,10 @@ function paint() {
   $('n').value = S.n; $('w').value = S.w || ''; $('pn').value = S.pn; $('p').value = S.p ? Number(S.p).toLocaleString('ko-KR') : '';
   $('t').innerHTML = Object.entries(SS.TYPES).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.t === k}">${v.label}</button>`).join('');
   if (S.t === 'grp') { S.sg = 'web'; $('sg').innerHTML = '<p class="hint" style="margin:0;font-size:15px;color:var(--ink)"><b>홈페이지 서명</b>으로 진행돼요. 개인단체연계형은 홈페이지 서명만 가능해요.</p>'; }
-  else { if (S.sg === 'web') S.sg = 'phone'; $('sg').innerHTML = [['phone','스마트폰'],['paper','종이서명 (대면)']].map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.sg === k}">${v}</button>`).join(''); }
-  const M = S.t === 'ill' ? METAI : META5;
-  $('meta').innerHTML = M.map(([k, l, def]) => `<div><label class="f" for="m_${k}">${l}</label><input id="m_${k}" data-m="${k}" value="${SS.esc(S.m[k] ?? def)}"></div>`).join('');
-  M.forEach(([k, , def]) => { if (S.m[k] == null) S.m[k] = def; });
+  else { $('sg').innerHTML = [['phone','스마트폰'],['web','홈페이지'],['paper','종이서명 (대면)']].map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.sg === k}">${v}</button>`).join(''); }
+  const F = SS.fixed(S.t);
+  if (!S.m.gr) S.m.gr = '1급';
+  $('meta').innerHTML = `<div class="fix">${S.t ? '' : '<b>가입 종류를 고르면 맞게 바뀌어요</b>'}<span>${F.pay}</span><span>만기 ${F.mt} / 납기 ${F.pt}</span><span>갱신 ${F.rn}</span><span>최종보장연령 ${F.age}</span></div><div><label class="f" for="m_gr">상해급수</label><input id="m_gr" data-m="gr" value="${SS.esc(S.m.gr)}"></div>`;
   paintUnits(); paintSp(); update();
 }
 function paintUnits() {
@@ -170,8 +170,8 @@ function preview() {
 
 function setType(t) {
   if (S.t === t) return;
-  S.t = t; S.pn = SS.TYPES[t].prod; S.s = {}; S.m = {};
-  if (t === 'grp') S.sg = 'web'; else if (S.sg === 'web' || !S.sgSet) S.sg = 'phone';
+  S.t = t; S.pn = SS.TYPES[t].prod; S.s = {}; S.m = {gr: S.m.gr || '1급'};
+  if (t === 'grp') S.sg = 'web'; else if (!S.sgSet) S.sg = 'phone';
   if (t === 'ill' && !S.sp.some(r => (r.t || '').trim())) S.sp = SS.ILL_DEFAULT.map(r => Object.assign({}, r));
   if (t !== 'ill' && S.sp.length === SS.ILL_DEFAULT.length && S.sp.every((r, i) => r.t === SS.ILL_DEFAULT[i].t)) S.sp = [];
   paint();

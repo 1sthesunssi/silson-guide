@@ -424,6 +424,11 @@ const TYPES = {
   ren: {label:'만기재가입', prod:'실손의료비보험(만기재가입)2605', sign:'phone'},
   ill: {label:'유병력자', prod:'간편실손의료비보험(유병력자용)2604', sign:'phone'}
 };
+const FIXED = {
+  five: {pay:'월납', mt:'5년', pt:'5년', rn:'1년', age:'100세'},
+  ill:  {pay:'월납', mt:'3년', pt:'3년', rn:'1년', rr:'3년', age:'100세'}
+};
+const fixed = t => t === 'ill' ? FIXED.ill : FIXED.five;
 const SIGNS = {phone:'스마트폰', web:'홈페이지', paper:'종이서명'};
 
 /* 담보 단위 (인수 결과를 담보별로 고름) */
@@ -484,9 +489,7 @@ function prodHTML(d) {
 }
 function cover(d) {
   const ill = d.t === 'ill', m = d.m || {};
-  const meta = ill
-    ? [`${esc(m.rn || '1년')} 마다 갱신 / ${esc(m.rr || '3년')}마다 재가입`, `최종보장연령 ${esc(m.age || '100세')}`, `상해급수 ${esc(m.gr || '')}`, m.job ? `직업 ${esc(m.job)}` : '']
-    : [esc(m.pay || '월납'), `만기 ${esc(m.mt || '5년')} / 납기 ${esc(m.pt || '5년')}`, `갱신 ${esc(m.rn || '1년')}`, `최종보장연령 ${esc(m.age || '100세')}`, `상해급수 ${esc(m.gr || '')}`];
+  const meta = [esc(m.pay || '월납'), `만기 ${esc(m.mt || '5년')} / 납기 ${esc(m.pt || '5년')}`, `갱신 ${esc(m.rn || '1년')}`, `최종보장연령 ${esc(m.age || '100세')}`, `상해급수 ${esc(m.gr || '')}`];
   const rows = ill
     ? coverRow('상해 입원의료비', '5,000만원', st(d,'Ish')) + coverRow('질병 입원의료비', '5,000만원', st(d,'Ijb')) +
       coverRow('상해 외래의료비', '20만원', st(d,'Osh')) + coverRow('질병 외래의료비', '20만원', st(d,'Ojb'))
@@ -613,8 +616,7 @@ function kakao(d, link) {
   L.push('[DB손해보험_실손의료비보험 가입 안내]', '', `안녕하세요! ${d.n} 고객님!`, '실손의료비보험 제안사항을 정리해 드립니다.', '');
   if ((d.w || '').trim()) L.push(d.w.trim(), '');
   L.push(`■ 상품명: ${d.pn || TYPES[d.t].prod}`, `■ 보험료: 월 ${won(d.p)}원`);
-  L.push(ill ? `■ 갱신 ${m.rn || '1년'} / 재가입 ${m.rr || '3년'} / 최종보장연령 ${m.age || '100세'}` :
-    `■ ${m.pay || '월납'} / 만기 ${m.mt || '5년'} / 납기 ${m.pt || '5년'} / 갱신 ${m.rn || '1년'} / 최종보장연령 ${m.age || '100세'}`);
+  L.push(`■ ${m.pay || '월납'} / 만기 ${m.mt || '5년'} / 납기 ${m.pt || '5년'} / 갱신 ${m.rn || '1년'} / 최종보장연령 ${m.age || '100세'}`);
   L.push('■ 담당자: DB손해보험 김희정  010-7457-3252');
   if (d.t === 'grp') L.push('※ 단체연계형 실손을 가입하기 위해서는 퇴직예정원 또는 경력증명서를 제출해 주셔야 합니다.');
   const sp = (d.sp || []).filter(r => (r.t || '').trim());
@@ -664,7 +666,7 @@ async function pipe(bytes, Stream, fmt) { const r = new Blob([bytes]).stream().p
 function compact(d) {
   const o = {v:1, n:d.n, t:d.t, p:String(d.p || '').replace(/[^\d]/g, ''), sg:d.sg};
   if (d.pn && d.pn !== TYPES[d.t].prod) o.pn = d.pn;
-  const m = {}; Object.entries(d.m || {}).forEach(([k, v]) => { if (v !== '' && v != null) m[k] = v; }); o.m = m;
+  if ((d.m || {}).gr) o.m = {gr: d.m.gr};
   const s = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k]) s[k] = d.s[k]; }); if (Object.keys(s).length) o.s = s;
   const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
   if ((d.w || '').trim()) o.w = d.w.trim();
@@ -686,13 +688,14 @@ function norm(d) {
   d = Object.assign({}, d);
   d.tOk = !!TYPES[d.t];
   if (!TYPES[d.t]) d.t = 'gen';
+  d.m = Object.assign({}, fixed(d.t), {gr: ((d.m || {}).gr || '').trim() || '1급'});
   if (Array.isArray(d.sp) && d.sp.length && Array.isArray(d.sp[0])) d.sp = d.sp.map(([k, t]) => ({k, t}));
   d.sg = SIGNS[d.sg] ? d.sg : TYPES[d.t].sign;
-  if (d.t === 'grp') d.sg = 'web'; else if (d.sg === 'web') d.sg = 'phone';
+  if (d.t === 'grp') d.sg = 'web';
   return d;
 }
 
-return {TYPES, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
+return {TYPES, FIXED, fixed, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
 })();
 
 {
