@@ -46,7 +46,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .sps{display:grid;gap:8px}
 .sp{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:8px;align-items:start}
 .sp button{height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--sub);font-size:18px;cursor:pointer}
-@media(max-width:520px){.sp{grid-template-columns:minmax(0,1fr) 44px}.sp textarea{grid-column:1/-1;grid-row:2}}
+@media(max-width:520px){.sp{grid-template-columns:minmax(0,1fr) 44px}.sp .sph{grid-column:1;padding-top:0}.sp textarea{grid-column:1/-1;grid-row:2}}
 .add{margin-top:10px;width:100%;min-height:46px;border-radius:12px;border:1.5px dashed var(--g);background:transparent;color:var(--g);font:700 15px Pretendard,sans-serif;cursor:pointer}
 .hint{font-size:13.5px;color:var(--sub);margin:8px 0 0}
 .out .box{border-color:light-dark(#cfc4fb,#4a3f7a)}
@@ -151,6 +151,7 @@ input,select,textarea{font-size:14.5px;padding:6px 10px;min-height:36px;border-r
 .bur .pr{display:flex;align-items:center;gap:6px}.bur .pr select{width:auto;flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px}.bur .pr span{font-weight:700;white-space:nowrap}
 header .in{position:relative;padding-right:64px}.gear{position:absolute;top:10px;right:10px;background:none;border:0;color:#fff;width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.gear:active,.gear[aria-expanded=true]{background:rgba(255,255,255,.22)}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#m_am.chg{border-color:#e8710a;border-width:2px;color:light-dark(#b4560f,#ffb26b);font-weight:700}
+.sp .sph{font-weight:800;font-size:14px;padding-top:12px}.sp textarea{grid-column:auto;grid-row:auto}
 </style>
 </head>
 <body>
@@ -187,6 +188,7 @@ header .in{position:relative;padding-right:64px}.gear{position:absolute;top:10px
     <div class="bsw" id="bsw"><button type="button" data-bsw="0">부담보 없음</button><button type="button" data-bsw="1" class="y">부담보 있음</button></div>
     <div class="sps" id="sps"></div>
     <button class="add bu" id="addbu" type="button" hidden>+ 부담보 추가</button>
+    <div class="sps" id="spm"></div>
     <button class="lnk" id="addsp" type="button">+ 기타 메모 (선택)</button>
   </section>
   <section class="box"><h2><i>5</i>고객에게 하고 싶은 말</h2>
@@ -615,11 +617,14 @@ const buGi = r => { if (buAll(r)) return '전기간'; const [y, m] = buYM(r); re
 const buText = r => { const g = buGi(r); return [(r.b || '').trim(), g].filter(Boolean).join(' '); };
 function paintSp() {
   const optsFor = cur => [...SS.PICK, ...(SS.PICK.includes(cur) ? [] : [cur])].map(k => [k, (SS.LABELS[k] || SS.LABELS['']).t || '표시 없음']);
-  $('sps').innerHTML = S.sp.map((r, i) => r.k === 'bu' && r.b !== undefined ? `<div class="bur" data-bi="${i}"><div class="bh"><b>부담보 ${S.sp.slice(0, i + 1).filter(x => x.k === 'bu' && x.b !== undefined).length}</b><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>
+  const rowH = (r, i) => r.k === 'bu' && r.b !== undefined ? `<div class="bur" data-bi="${i}"><div class="bh"><b>부담보 ${S.sp.slice(0, i + 1).filter(x => x.k === 'bu' && x.b !== undefined).length}</b><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>
     <div class="rw"><label class="f">부위</label><input data-bp="${i}" value="${SS.esc(r.b || '')}" placeholder="예: 위, 대장, 척추, 손목" autocomplete="off"></div>
     <div class="rw"><label class="f">기간</label><div class="pr"><select data-by="${i}" aria-label="년">${[0,1,2,3,4,5].map(n => `<option value="${n}"${!buAll(r) && buYM(r)[0] === n ? ' selected' : ''}>${n}</option>`).join('')}<option value="all"${buAll(r) ? ' selected' : ''}>전기간</option></select><span>${buAll(r) ? '' : '년'}</span><select data-bm="${i}" aria-label="개월"${buAll(r) ? ' disabled style="visibility:hidden"' : ''}>${[0,1,2,3,4,5,6,7,8,9,10,11].map(n => `<option value="${n}"${buYM(r)[1] === n ? ' selected' : ''}>${n}</option>`).join('')}</select><span>${buAll(r) ? '' : '개월'}</span></div></div>
     </div>`
-    : `<div class="sp"><select data-sk="${i}" aria-label="표시">${optsFor(r.k || '').map(([k, t]) => `<option value="${k}"${r.k === k ? ' selected' : ''}>${t}</option>`).join('')}</select><textarea data-st="${i}" rows="2" aria-label="특이사항 원문">${SS.esc(r.t)}</textarea><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>`).join('') || '<p class="hint" style="margin:0">부담보가 없으면 "부담보 없음"으로 두세요. 카드에 아무것도 나오지 않아요.</p>';
+    : `<div class="sp"><span class="sph">기타 메모</span><textarea data-st="${i}" rows="2" aria-label="기타 메모" placeholder="예: 고혈압 약 복용 중 (인수 결과 원문 그대로)">${SS.esc(r.t)}</textarea><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>`;
+  const isBu = r => r.k === 'bu' && r.b !== undefined;
+  $('sps').innerHTML = S.sp.map((r, i) => isBu(r) ? rowH(r, i) : '').join('') || '<p class="hint" style="margin:0">부담보가 없으면 "부담보 없음"으로 두세요. 카드에 아무것도 나오지 않아요.</p>';
+  $('spm').innerHTML = S.sp.map((r, i) => isBu(r) ? '' : rowH(r, i)).join('');
   paintBsw();
 }
 const buRows = () => S.sp.filter(r => r.k === 'bu' && (r.t || '').trim());
