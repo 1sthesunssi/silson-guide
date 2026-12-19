@@ -504,7 +504,7 @@ const won = p => { const n = String(p || '').replace(/[^\d]/g, ''); return n ? N
 function specials(d) {
   const rows = spRows(d);
   if (!rows.length) return '';
-  return `<div class="spc"><b>제안 특이사항</b>${rows.map(r => {
+  return `<div class="spc"><b>가입 조건 (심사 결과)</b>${rows.map(r => {
     const L = LABELS[r.k] || LABELS[''];
     return `<p class="sl sl-b sl-f"><span class="bd ${L.c}">${L.t}</span><span>${nl(r.t)}</span></p>`;
   }).join('')}</div>`;
@@ -655,7 +655,7 @@ function kakao(d, link) {
   L.push(`■ 담당자: DB손해보험 ${a.nm}  ${a.ph}`);
   if (d.t === 'grp') L.push('※ 단체연계형 실손을 가입하기 위해서는 퇴직예정원 또는 경력증명서를 제출해 주셔야 합니다.');
   const sp = spRows(d);
-  if (sp.length) { L.push('', '■ 제안 특이사항'); sp.forEach(r => { const t = (LABELS[r.k] || {}).t; L.push('- ' + (t ? `[${t}] ` : '') + r.t.trim().replace(/\n+/g, ' ')); }); }
+  if (sp.length) { L.push('', '■ 가입 조건 (심사 결과)'); sp.forEach(r => { const t = (LABELS[r.k] || {}).t; L.push('- ' + (t ? `[${t}] ` : '') + r.t.trim().replace(/\n+/g, ' ')); }); }
   const tag = k => { const o = st(d, k); return o.h ? ` [${o.h}]` : ''; };
   const grp = (g, title, lines) => {
     if (dropped(d, g)) return;
