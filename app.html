@@ -150,6 +150,7 @@ input,select,textarea{font-size:14.5px;padding:6px 10px;min-height:36px;border-r
 .bur .rw{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:6px;margin-top:6px}.bur .rw .f{margin:0;font-weight:800}.bur .rw input{min-height:42px}
 .bur .pr{display:flex;align-items:center;gap:6px}.bur .pr select{width:auto;flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px}.bur .pr span{font-weight:700;white-space:nowrap}
 header .in{position:relative;padding-right:64px}.gear{position:absolute;top:10px;right:10px;background:none;border:0;color:#fff;width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.gear:active,.gear[aria-expanded=true]{background:rgba(255,255,255,.22)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#m_am.chg{border-color:#e8710a;border-width:2px;color:light-dark(#b4560f,#ffb26b);font-weight:700}
 </style>
 </head>
 <body>
@@ -188,14 +189,11 @@ header .in{position:relative;padding-right:64px}.gear{position:absolute;top:10px
     <button class="add bu" id="addbu" type="button" hidden>+ 한 줄 더</button>
     <button class="lnk" id="addsp" type="button">+ 기타 메모 (선택)</button>
   </section>
-  <section class="box" id="ambox"><h2><i>5</i>보장 금액 <small class="sm">제안서와 다르면 고치세요</small></h2>
-    <div id="ams"></div>
-  </section>
-  <section class="box"><h2><i>6</i>고객에게 하고 싶은 말</h2>
+  <section class="box"><h2><i>5</i>고객에게 하고 싶은 말</h2>
     <textarea id="w" rows="3" placeholder="예: 고객님, 말씀하신 내용 반영해서 설계했어요. 궁금한 점은 편하게 연락 주세요."></textarea>
     <p class="hint">적으면 카드뉴스 첫 장과 카톡 문구 인사말 아래에 들어가요. 비워 두면 나오지 않아요.</p>
   </section>
-  <section class="box"><h2><i>7</i>서명 방법</h2>
+  <section class="box"><h2><i>6</i>서명 방법</h2>
     <div class="seg" id="sg"></div>
   </section>
 </div>
@@ -574,7 +572,7 @@ function paint() {
   { $('sg').innerHTML = [['phone','스마트폰'],['web','홈페이지'],['paper','종이서명 (대면)']].map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.sg === k}">${v}</button>`).join(''); }
   const F = SS.fixed(S.t);
   if (!S.m.gr) S.m.gr = '1급';
-  $('meta').innerHTML = `<div class="fix">${S.t ? '' : '<b>상품 종류를 고르면 맞게 바뀌어요</b>'}<span>${F.pay}</span><span>갱신 주기 ${F.rn}</span><span>만기 ${F.mt} / 납기 ${F.pt}</span><span>재가입 주기 ${F.rr}</span><span>최종보장연령 ${F.age}</span></div><div><label class="f" for="m_gr">상해급수</label><select id="m_gr" data-m="gr">${['1급', '2급', '3급', ...(['1급', '2급', '3급'].includes(S.m.gr) ? [] : [S.m.gr])].map(v => `<option value="${SS.esc(v)}"${S.m.gr === v ? ' selected' : ''}>${SS.esc(v)}</option>`).join('')}</select></div>`;
+  $('meta').innerHTML = `<div class="fix">${S.t ? '' : '<b>상품 종류를 고르면 맞게 바뀌어요</b>'}<span>${F.pay}</span><span>갱신 주기 ${F.rn}</span><span>만기 ${F.mt} / 납기 ${F.pt}</span><span>재가입 주기 ${F.rr}</span><span>최종보장연령 ${F.age}</span></div><div class="r2"><div><label class="f" for="m_gr">상해급수</label><select id="m_gr" data-m="gr">${['1급', '2급', '3급', ...(['1급', '2급', '3급'].includes(S.m.gr) ? [] : [S.m.gr])].map(v => `<option value="${SS.esc(v)}"${S.m.gr === v ? ' selected' : ''}>${SS.esc(v)}</option>`).join('')}</select></div><div><label class="f" for="m_am">가입 금액</label><select id="m_am"><option value="5000">5천만원</option><option value="3000">3천만원</option><option value="1000">1천만원</option></select></div></div><p class="uhint" id="amn" style="margin:6px 0 0"></p>`;
   CK = false; paintUnits(); paintAm(); paintSp(); update();
 }
 function hgOf() { const v = SS.units(S.t).map(([k]) => S.s[k]).find(v => v && v !== 'x'); const n = parseInt(v, 10); return n >= 1 && n <= 13 ? n : (S.hg || 1); }
@@ -593,12 +591,12 @@ function paintUnits() {
 }
 const curLim = () => (S.am && S.am.gi) || 5000;
 function paintAm() {
-  if (!S.t) { $('ams').innerHTML = '<p class="hint" style="margin:0">상품 종류를 먼저 고르면 보장 금액이 나와요.</p>'; return; }
-  if (S.t === 'ill') { $('ams').innerHTML = '<p class="uhint" style="margin:0">유병력자는 입원 5,000만원 / 외래 20만원으로 정해져 있어요. 고칠 칸이 없어요.</p>'; return; }
-  const cl = curLim();
-  $('ams').innerHTML = '<p class="uhint">급여와 중증 비급여의 <b>입원 한도</b>를 제안서대로 골라 주세요. 통원은 자동으로 정해져요.</p><div class="lims">'
-    + [5000, 3000, 1000].map(v => `<button type="button" class="lim${cl === v ? ' on' : ''}${cl === v && v !== 5000 ? ' chg' : ''}" data-lim="${v}" aria-pressed="${cl === v}"><b>입원 ${SS.nw(v)}만원</b><span>통원 ${SS.LIM[v]}만원</span></button>`).join('') + '</div>'
-    + '<p class="uhint" style="margin:8px 0 0">비중증 비급여(1,000만원 / 20만원)와 3대 비급여, MRI는 정해진 금액이라 고치지 않아요.</p>';
+  const sel = $('m_am'), note = $('amn'); if (!sel) return;
+  if (!S.t) { sel.disabled = true; sel.value = '5000'; note.textContent = '상품 종류를 먼저 고르세요.'; return; }
+  if (S.t === 'ill') { sel.disabled = true; sel.value = '5000'; note.textContent = '유병력자는 입원 5,000만원 / 외래 20만원으로 정해져 있어요.'; return; }
+  const cl = curLim(); sel.disabled = false; sel.value = String(cl);
+  note.innerHTML = `통원은 자동: <b>${SS.LIM[cl]}만원</b> · 비중증 비급여(1,000만원 / 20만원), 3대 비급여, MRI는 정해진 금액이에요.`;
+  sel.classList.toggle('chg', cl !== 5000);
 }
 function amDiffs() {
   if (S.t === 'ill' || !S.t) return [];
@@ -671,7 +669,6 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.closest('#t')) setType(b.dataset.k);
   else if (b.dataset.hg) { S.hg = +b.dataset.hg; SS.units(S.t).forEach(([k]) => { if (S.s[k] && S.s[k] !== 'x') S.s[k] = `${S.hg}등급 할증`; }); CK = false; paintUnits(); update(); }
-  else if (b.dataset.lim) { const v = +b.dataset.lim; S.am = v === 5000 ? {} : {gi:v, go:SS.LIM[v], ji:v, jo:SS.LIM[v]}; CK = false; paintAm(); update(); }
   else if (b.closest('#sg')) { S.sg = b.dataset.k; S.sgSet = true; paint(); }
   else if (b.dataset.bsw != null) {
     const on = hasBu();
@@ -713,6 +710,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const el = e.target, ds = el.dataset;
   if (el.id === 'ck') { CK = el.checked; update(); return; }
+  if (el.id === 'm_am') { const v = +el.value; S.am = v === 5000 ? {} : {gi: v, go: SS.LIM[v], ji: v, jo: SS.LIM[v]}; CK = false; paintAm(); update(); return; }
   if (ds.by != null || ds.bm != null) { const i = +(ds.by ?? ds.bm), r = S.sp[i]; const [y, m] = buYM(r); if (ds.by != null && el.value === 'all') { r.y = 'all'; r.m = 0; } else { r.y = ds.by != null ? +el.value : y; r.m = ds.bm != null ? +el.value : m; } r.gx = buGi(r); buSync(i); CK = false; paintSp(); update(); return; }
   if (ds.us) { S.s[ds.us] = el.value === 'x' ? 'x' : el.value === 'h' ? `${hgOf()}등급 할증` : ''; if (!S.s[ds.us]) delete S.s[ds.us]; CK = false; paintUnits(); update(); }
   else if (ds.sk != null) { S.sp[+ds.sk].k = el.value; CK = false; update(); }
