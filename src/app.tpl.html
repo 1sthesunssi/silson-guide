@@ -152,7 +152,7 @@ function paint() {
   else { $('sg').innerHTML = [['phone','스마트폰'],['web','홈페이지'],['paper','종이서명 (대면)']].map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.sg === k}">${v}</button>`).join(''); }
   const F = SS.fixed(S.t);
   if (!S.m.gr) S.m.gr = '1급';
-  $('meta').innerHTML = `<div class="fix">${S.t ? '' : '<b>가입 종류를 고르면 맞게 바뀌어요</b>'}<span>${F.pay}</span><span>만기 ${F.mt} / 납기 ${F.pt}</span><span>갱신 ${F.rn}</span><span>최종보장연령 ${F.age}</span></div><div><label class="f" for="m_gr">상해급수</label><input id="m_gr" data-m="gr" value="${SS.esc(S.m.gr)}"></div>`;
+  $('meta').innerHTML = `<div class="fix">${S.t ? '' : '<b>가입 종류를 고르면 맞게 바뀌어요</b>'}<span>${F.pay}</span><span>갱신 주기 ${F.rn}</span><span>만기 ${F.mt} / 납기 ${F.pt}</span><span>재가입 주기 ${F.rr}</span><span>최종보장연령 ${F.age}</span></div><div><label class="f" for="m_gr">상해급수</label><input id="m_gr" data-m="gr" value="${SS.esc(S.m.gr)}"></div>`;
   paintUnits(); paintSp(); update();
 }
 function paintUnits() {

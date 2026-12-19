@@ -11,7 +11,7 @@ const TYPES = {
   ill: {label:'유병력자', prod:'간편실손의료비보험(유병력자용)2711', sign:'phone'}
 };
 const FIXED = {
-  five: {pay:'월납', mt:'5년', pt:'5년', rn:'1년', age:'100세'},
+  five: {pay:'월납', mt:'5년', pt:'5년', rn:'1년', rr:'5년', age:'100세'},
   ill:  {pay:'월납', mt:'3년', pt:'3년', rn:'1년', rr:'3년', age:'100세'}
 };
 const fixed = t => t === 'ill' ? FIXED.ill : FIXED.five;
@@ -77,7 +77,7 @@ function prodHTML(d) {
 }
 function cover(d) {
   const ill = d.t === 'ill', m = Object.assign({}, fixed(d.t), d.m || {});
-  const meta = [esc(m.pay || '월납'), `만기 ${esc(m.mt || '5년')} / 납기 ${esc(m.pt || '5년')}`, `갱신 ${esc(m.rn || '1년')}`, `최종보장연령 ${esc(m.age || '100세')}`, `상해급수 ${esc(m.gr || '')}`];
+  const meta = [esc(m.pay), `갱신 주기 ${esc(m.rn)}`, `만기 ${esc(m.mt)} / 납기 ${esc(m.pt)}`, `재가입 주기 ${esc(m.rr)}`, `최종보장연령 ${esc(m.age || '100세')}`, `상해급수 ${esc(m.gr || '')}`];
   const rows = ill
     ? coverRow('상해 입원의료비', '5,000만원', st(d,'Ish')) + coverRow('질병 입원의료비', '5,000만원', st(d,'Ijb')) +
       coverRow('상해 외래의료비', '20만원', st(d,'Osh')) + coverRow('질병 외래의료비', '20만원', st(d,'Ojb'))
@@ -204,7 +204,7 @@ function kakao(d, link) {
   L.push('[DB손해보험_실손의료비보험 가입 안내]', '', `안녕하세요! ${d.n} 고객님!`, '실손의료비보험 제안사항을 정리해 드립니다.', '');
   if ((d.w || '').trim()) L.push(d.w.trim(), '');
   L.push(`■ 상품명: ${d.pn || TYPES[d.t].prod}`, `■ 보험료: 월 ${won(d.p)}원`);
-  L.push(`■ ${m.pay || '월납'} / 만기 ${m.mt || '5년'} / 납기 ${m.pt || '5년'} / 갱신 ${m.rn || '1년'} / 최종보장연령 ${m.age || '100세'}`);
+  L.push(`■ ${m.pay} / 갱신 주기 ${m.rn} / 만기 ${m.mt} / 납기 ${m.pt} / 재가입 주기 ${m.rr} / 최종보장연령 ${m.age || '100세'}`);
   L.push(`■ 담당자: DB손해보험 ${a.nm}  ${a.ph}`);
   if (d.t === 'grp') L.push('※ 단체연계형 실손을 가입하기 위해서는 퇴직예정원 또는 경력증명서를 제출해 주셔야 합니다.');
   const sp = (d.sp || []).filter(r => (r.t || '').trim());
