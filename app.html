@@ -149,10 +149,11 @@ input,select,textarea{font-size:14.5px;padding:6px 10px;min-height:36px;border-r
 .hi4 .add.bu{border:1.5px dashed var(--line);color:var(--sub);background:transparent}
 .bur .rw{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:6px;margin-top:6px}.bur .rw .f{margin:0;font-weight:800}.bur .rw input{min-height:42px}
 .bur .pr{display:flex;align-items:center;gap:6px}.bur .pr select{width:auto;flex:1 1 0;min-width:0;min-height:42px;padding:6px 8px}.bur .pr span{font-weight:700;white-space:nowrap}
+header .in{position:relative;padding-right:64px}.gear{position:absolute;top:10px;right:10px;background:none;border:0;color:#fff;width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.gear:active,.gear[aria-expanded=true]{background:rgba(255,255,255,.22)}
 </style>
 </head>
 <body>
-<header><div class="in"><div><h1>실손보험 안내문 만들기</h1><p>입력하면 고객용 카드뉴스 링크와 카톡 문구가 바로 만들어져요</p></div><div class="hb"><button class="reset" id="cfgbtn" aria-expanded="false" aria-label="기본 설정" title="기본 설정" style="font-size:18px;padding:0 11px">⚙</button><button class="reset" id="reset">새 제안서</button><button class="reset" id="listbtn" aria-expanded="false">제안서 목록 <span id="lcnt"></span></button></div></div></header>
+<header><div class="in"><div><h1>실손보험 안내문 만들기</h1><p>입력하면 고객용 카드뉴스 링크와 카톡 문구가 바로 만들어져요</p></div><div class="hb"><button class="reset" id="reset">새 제안서</button><button class="reset" id="listbtn" aria-expanded="false">제안서 목록 <span id="lcnt"></span></button></div><button class="gear" id="cfgbtn" type="button" aria-expanded="false" aria-label="기본 설정" title="기본 설정"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
 <main>
 <div class="form">
   <section class="box cfg" id="cfg" hidden><h2>⚙ 기본 설정</h2>
