@@ -129,7 +129,8 @@ const KEY = 'silson-app-v1';
 const fresh = () => ({w:'', n:'', t:'', pn:'', p:'', m:{}, s:{}, sp:[], sg:'phone', sgSet:false});
 let S = fresh();
 const CKEY = 'silson-cfg-v1';
-const defCfg = () => Object.assign({}, SS.AG, {prod: Object.fromEntries(Object.entries(SS.TYPES).map(([k, v]) => [k, v.prod]))});
+const SHARED = /*SHARED*/;
+const defCfg = () => Object.assign({}, SHARED ? {nm:'', tt:'', ph:''} : SS.AG, {prod: Object.fromEntries(Object.entries(SS.TYPES).map(([k, v]) => [k, v.prod]))});
 let CFG = defCfg();
 try { const c = JSON.parse(localStorage.getItem(CKEY) || 'null'); if (c) CFG = Object.assign(defCfg(), c, {prod: Object.assign(defCfg().prod, c.prod || {})}); } catch (e) {}
 const prodFor = t => (CFG.prod[t] || '').trim() || (SS.TYPES[t] || {}).prod || '';
