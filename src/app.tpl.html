@@ -185,7 +185,7 @@ header .in{position:relative;padding-right:64px}.gear{position:absolute;top:10px
   <section class="box hi4" id="sec4"><h2><i>4</i>부담보 <small class="hl">꼭 확인!</small></h2>
     <div class="bsw" id="bsw"><button type="button" data-bsw="0">부담보 없음</button><button type="button" data-bsw="1" class="y">부담보 있음</button></div>
     <div class="sps" id="sps"></div>
-    <button class="add bu" id="addbu" type="button" hidden>+ 한 줄 더</button>
+    <button class="add bu" id="addbu" type="button" hidden>+ 부담보 추가</button>
     <button class="lnk" id="addsp" type="button">+ 기타 메모 (선택)</button>
   </section>
   <section class="box"><h2><i>5</i>고객에게 하고 싶은 말</h2>
@@ -299,7 +299,7 @@ const buGi = r => { if (buAll(r)) return '전기간'; const [y, m] = buYM(r); re
 const buText = r => { const g = buGi(r); return [(r.b || '').trim(), g].filter(Boolean).join(' '); };
 function paintSp() {
   const optsFor = cur => [...SS.PICK, ...(SS.PICK.includes(cur) ? [] : [cur])].map(k => [k, (SS.LABELS[k] || SS.LABELS['']).t || '표시 없음']);
-  $('sps').innerHTML = S.sp.map((r, i) => r.k === 'bu' && r.b !== undefined ? `<div class="bur" data-bi="${i}"><div class="bh"><b>부담보</b><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>
+  $('sps').innerHTML = S.sp.map((r, i) => r.k === 'bu' && r.b !== undefined ? `<div class="bur" data-bi="${i}"><div class="bh"><b>부담보 ${S.sp.slice(0, i + 1).filter(x => x.k === 'bu' && x.b !== undefined).length}</b><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>
     <div class="rw"><label class="f">부위</label><input data-bp="${i}" value="${SS.esc(r.b || '')}" placeholder="예: 위, 대장, 척추, 손목" autocomplete="off"></div>
     <div class="rw"><label class="f">기간</label><div class="pr"><select data-by="${i}" aria-label="년">${[0,1,2,3,4,5].map(n => `<option value="${n}"${!buAll(r) && buYM(r)[0] === n ? ' selected' : ''}>${n}</option>`).join('')}<option value="all"${buAll(r) ? ' selected' : ''}>전기간</option></select><span>${buAll(r) ? '' : '년'}</span><select data-bm="${i}" aria-label="개월"${buAll(r) ? ' disabled style="visibility:hidden"' : ''}>${[0,1,2,3,4,5,6,7,8,9,10,11].map(n => `<option value="${n}"${buYM(r)[1] === n ? ' selected' : ''}>${n}</option>`).join('')}</select><span>${buAll(r) ? '' : '개월'}</span></div></div>
     </div>`
