@@ -52,7 +52,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 #link{font-size:13px;color:var(--sub);word-break:break-all;background:var(--bg);border-radius:12px;padding:10px 12px;max-height:84px;overflow:auto}
 #ktxt{min-height:240px;font-size:14px}
 .need{background:#fff4d6;color:#6b4a00;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 10px}
-.need:empty{display:none}
+.need:empty,.need[hidden]{display:none}
+.need{background:#ffe3e3;color:#a11;font-weight:700}
 .ok{color:var(--g);font-weight:700;font-size:14px;min-height:20px;margin:6px 0 0}
 .phone{margin:0 auto;width:100%;max-width:400px;aspect-ratio:9/18.5;max-height:780px;border:10px solid #1d1f23;border-radius:34px;overflow:hidden;background:#fff}
 .phone iframe{width:100%;height:100%;border:0;display:block}
@@ -64,7 +65,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <div class="form">
   <section class="box"><h2><i>1</i>고객과 가입 종류</h2>
     <label class="f" for="n">고객 이름</label><input id="n" autocomplete="off" placeholder="예: 홍길동">
-    <label class="f" style="margin-top:14px">가입 종류</label><div class="seg" id="t"></div>
+    <label class="f" style="margin-top:14px">가입 종류 (꼭 골라 주세요)</label><div class="seg" id="t"></div>
     <label class="f" for="pn" style="margin-top:14px">상품명 (제안서 그대로)</label><input id="pn">
   </section>
   <section class="box"><h2><i>2</i>보험료와 납입 조건</h2>
@@ -101,6 +102,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <p class="ok" id="okk"></p>
   </section>
   <section class="box"><h2>미리보기</h2>
+    <p class="need" id="pvlock" hidden>필수 항목이 비어 있어서 아래는 연습용 화면이에요. 고객에게 보낼 수 없어요.</p>
     <div class="phone"><iframe id="pv" title="고객 화면 미리보기" sandbox="allow-scripts"></iframe></div>
   </section>
 </div>
@@ -115,7 +117,7 @@ const $ = id => document.getElementById(id);
 const KEY = 'silson-app-v1';
 const META5 = [['pay','납입방법','월납'],['mt','만기','5년'],['pt','납기','5년'],['rn','갱신','1년'],['age','최종보장연령','100세'],['gr','상해급수','1급']];
 const METAI = [['rn','갱신 주기','1년'],['rr','재가입 주기','3년'],['age','최종보장연령','100세'],['gr','상해급수','1급'],['job','직업','']];
-const fresh = () => ({w:'', n:'', t:'gen', pn:SS.TYPES.gen.prod, p:'', m:{}, s:{}, sp:[], sg:'phone', sgSet:false});
+const fresh = () => ({w:'', n:'', t:'', pn:'', p:'', m:{}, s:{}, sp:[], sg:'phone', sgSet:false});
 let S = fresh();
 
 function load(saved) { if (saved && saved.t) S = Object.assign(fresh(), saved); paint(); }
@@ -147,15 +149,17 @@ function update() {
   save();
   clearTimeout(timer);
   timer = setTimeout(async () => {
-    const miss = [!S.n.trim() && '고객 이름', !S.p && '월 보험료'].filter(Boolean);
-    $('need').textContent = miss.length ? miss.join(', ') + '을(를) 넣어 주세요.' : '';
+    const miss = [!S.n.trim() && '고객 이름', !SS.TYPES[S.t] && '가입 종류', !(Number(S.p) > 0) && '월 보험료'].filter(Boolean);
+    $('need').textContent = miss.length ? '⚠ ' + miss.join(', ') + '이(가) 비어 있어요. 다 넣기 전에는 링크와 카톡 문구가 만들어지지 않아요.' : '';
     if (!miss.length) {
       code = await SS.encode(S); link = VIEWER + '#' + code;
       $('link').textContent = link;
     } else { link = ''; $('link').textContent = '이름과 보험료를 넣으면 링크가 만들어져요.'; }
     $('cplink').disabled = !link; $('open').classList.toggle('off', !link); $('open').href = link || '#';
     $('cpk').disabled = !link;
-    $('ktxt').value = SS.kakao(S, link || '(링크)');
+    $('ktxt').value = link ? SS.kakao(S, link) : '';
+    $('ktxt').placeholder = miss.length ? '고객 이름, 가입 종류, 보험료를 모두 넣으면 여기에 카톡 문구가 나와요.' : '';
+    $('pvlock').hidden = !miss.length;
     clearTimeout(pvTimer); pvTimer = setTimeout(preview, 250);
   }, 200);
 }

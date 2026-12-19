@@ -24,7 +24,7 @@ const LOGO = "/*LOGO*/";
   const show = async () => {
     try {
       const d = await SS.decode(location.hash);
-      if (!d || !d.n) return bad();
+      if (!d || !String(d.n || '').trim() || !(Number(d.p) > 0) || !d.tOk) return bad();
       root.innerHTML = SS.deck(d);
       document.title = d.n + '님 실손보험 제안서';
       SS.initDeck(document);

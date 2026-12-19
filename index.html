@@ -684,6 +684,7 @@ async function decode(h) {
 }
 function norm(d) {
   d = Object.assign({}, d);
+  d.tOk = !!TYPES[d.t];
   if (!TYPES[d.t]) d.t = 'gen';
   if (Array.isArray(d.sp) && d.sp.length && Array.isArray(d.sp[0])) d.sp = d.sp.map(([k, t]) => ({k, t}));
   d.sg = SIGNS[d.sg] ? d.sg : TYPES[d.t].sign;
@@ -700,7 +701,7 @@ return {TYPES, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, in
   const show = async () => {
     try {
       const d = await SS.decode(location.hash);
-      if (!d || !d.n) return bad();
+      if (!d || !String(d.n || '').trim() || !(Number(d.p) > 0) || !d.tOk) return bad();
       root.innerHTML = SS.deck(d);
       document.title = d.n + '님 실손보험 제안서';
       SS.initDeck(document);

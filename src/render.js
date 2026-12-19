@@ -270,6 +270,7 @@ async function decode(h) {
 }
 function norm(d) {
   d = Object.assign({}, d);
+  d.tOk = !!TYPES[d.t];
   if (!TYPES[d.t]) d.t = 'gen';
   if (Array.isArray(d.sp) && d.sp.length && Array.isArray(d.sp[0])) d.sp = d.sp.map(([k, t]) => ({k, t}));
   d.sg = SIGNS[d.sg] ? d.sg : TYPES[d.t].sign;
