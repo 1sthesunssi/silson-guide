@@ -28,6 +28,13 @@ const UNITS5 = [
 ];
 const UNITSI = [['Ish','상해 입원의료비'],['Ijb','질병 입원의료비'],['Osh','상해 외래의료비'],['Ojb','질병 외래의료비']];
 const units = t => t === 'ill' ? UNITSI : UNITS5;
+/* 특이사항 = 직접 적은 줄 + 담보별 할증·가입불가 사유 (순서: 일반 → 가입불가 → 할증 → 부담보) */
+function spRows(d) {
+  const rs = d.r || {}, s = d.s || {};
+  const auto = units(d.t).filter(([k]) => s[k] && (rs[k] || '').trim()).map(([k, l]) => ({k: s[k] === 'x' ? 'na' : 'hz', t: `${l} ${s[k] === 'x' ? '가입불가' : s[k]} : ${rs[k].trim()}`}));
+  const rank = r => ({na: 1, hz: 2, bu: 3})[r.k] || 0;
+  return [...(d.sp || []).filter(r => (r.t || '').trim()), ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
 
 /* 특이사항 표시 */
 const LABELS = {
@@ -55,7 +62,7 @@ const won = p => { const n = String(p || '').replace(/[^\d]/g, ''); return n ? N
 
 /* ---------- 표지 ---------- */
 function specials(d) {
-  const rows = (d.sp || []).filter(r => (r.t || '').trim());
+  const rows = spRows(d);
   if (!rows.length) return '';
   return `<div class="spc"><b>제안 특이사항</b>${rows.map(r => {
     const L = LABELS[r.k] || LABELS[''];
@@ -207,7 +214,7 @@ function kakao(d, link) {
   L.push(`■ ${m.pay} / 갱신 주기 ${m.rn} / 만기 ${m.mt} / 납기 ${m.pt} / 재가입 주기 ${m.rr} / 최종보장연령 ${m.age || '100세'}`);
   L.push(`■ 담당자: DB손해보험 ${a.nm}  ${a.ph}`);
   if (d.t === 'grp') L.push('※ 단체연계형 실손을 가입하기 위해서는 퇴직예정원 또는 경력증명서를 제출해 주셔야 합니다.');
-  const sp = (d.sp || []).filter(r => (r.t || '').trim());
+  const sp = spRows(d);
   if (sp.length) { L.push('', '■ 제안 특이사항'); sp.forEach(r => { const t = (LABELS[r.k] || {}).t; L.push('- ' + (t ? `[${t}] ` : '') + r.t.trim().replace(/\n+/g, ' ')); }); }
   const tag = k => { const o = st(d, k); return o.h ? ` [${o.h}]` : ''; };
   const grp = (g, title, lines) => {
@@ -259,6 +266,7 @@ function compact(d) {
   if ((d.m || {}).gr) o.m = {gr: d.m.gr};
   const s = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k]) s[k] = d.s[k]; }); if (Object.keys(s).length) o.s = s;
   const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => r.t.trim() === ILL_DEFAULT[0].t && !r.k ? 0 : [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
+  const r = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k] && ((d.r || {})[k] || '').trim()) r[k] = d.r[k].trim(); }); if (Object.keys(r).length) o.r = r;
   if ((d.w || '').trim()) o.w = d.w.trim();
   const g = ag(d), gd = {}; Object.keys(AG).forEach(k => { if (g[k] !== AG[k]) gd[k] = g[k]; }); if (Object.keys(gd).length) o.ag = gd;
   return o;

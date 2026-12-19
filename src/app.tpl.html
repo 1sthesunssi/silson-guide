@@ -88,6 +88,7 @@ input,select,textarea{font-size:14.5px;padding:6px 10px;min-height:36px;border-r
 .grid{gap:8px}
 .unit.x,:root[data-theme] .unit.x{background:#22262c !important;outline:2px solid #22262c}.unit.x .nm{color:#fff}.unit.x .nm::after{content:'  가입불가';color:#ffb3b3;font-size:12px;font-weight:800;margin-left:6px}.unit.x select{background:#fff;color:#c62828;font-weight:800;border-color:#fff}
 .unit.h,:root[data-theme] .unit.h{outline:2px solid #e8710a}
+.unit .why{grid-column:1/-1;min-height:44px;font-size:13px;background:#fff;color:#15181c}
 </style>
 </head>
 <body>
@@ -160,7 +161,7 @@ const VIEWER = "/*VIEWER_URL*/";
 {
 const $ = id => document.getElementById(id);
 const KEY = 'silson-app-v1';
-const fresh = () => ({w:'', n:'', t:'', pn:'', p:'', m:{}, s:{}, sp:[], sg:'phone', sgSet:false});
+const fresh = () => ({w:'', n:'', t:'', pn:'', p:'', m:{}, s:{}, r:{}, sp:[], sg:'phone', sgSet:false});
 let S = fresh();
 const CKEY = 'silson-cfg-v1';
 const SHARED = /*SHARED*/;
@@ -193,7 +194,7 @@ function paint() {
 function paintUnits() {
   $('units').innerHTML = SS.units(S.t).map(([k, l]) => {
     const v = S.s[k] || '', mode = v === 'x' ? 'x' : v ? 'h' : 'n';
-    return `<div class="unit ${mode}" data-u="${k}"><span class="nm">${l}</span><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${mode==='n'?' selected':''}>정상</option><option value="h"${mode==='h'?' selected':''}>할증</option><option value="x"${mode==='x'?' selected':''}>가입불가</option></select>${mode === 'h' ? `<input data-ut="${k}" value="${SS.esc(v)}" aria-label="${l} 할증 표시">` : ''}</div>`;
+    return `<div class="unit ${mode}" data-u="${k}"><span class="nm">${l}</span><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${mode==='n'?' selected':''}>정상</option><option value="h"${mode==='h'?' selected':''}>할증</option><option value="x"${mode==='x'?' selected':''}>가입불가</option></select>${mode === 'h' ? `<input data-ut="${k}" value="${SS.esc(v)}" aria-label="${l} 할증 표시">` : ''}${mode !== 'n' ? `<textarea class="why" data-ur="${k}" rows="2" placeholder="${mode === 'x' ? '가입불가' : '할증'} 사유 (인수 결과 원문). 적으면 특이사항에 자동으로 들어가요" aria-label="${l} 사유">${SS.esc((S.r || {})[k] || '')}</textarea>` : ''}</div>`;
   }).join('');
 }
 function paintSp() {
@@ -227,7 +228,7 @@ function preview() {
 
 function setType(t) {
   if (S.t === t) return;
-  S.t = t; S.pn = prodFor(t); S.s = {}; S.m = {gr: S.m.gr || '1급'};
+  S.t = t; S.pn = prodFor(t); S.s = {}; S.r = {}; S.m = {gr: S.m.gr || '1급'};
   if (t === 'grp') S.sg = 'web'; else if (!S.sgSet) S.sg = 'phone';
   if (t === 'ill' && !S.sp.some(r => (r.t || '').trim())) S.sp = SS.ILL_DEFAULT.map(r => Object.assign({}, r));
   if (t !== 'ill' && S.sp.length === SS.ILL_DEFAULT.length && S.sp.every((r, i) => r.t === SS.ILL_DEFAULT[i].t)) S.sp = [];
@@ -257,6 +258,7 @@ document.addEventListener('input', e => {
   else if (el.id === 'p') { const v = el.value.replace(/[^\d]/g, ''); S.p = v; const pos = el.value.length; el.value = v ? Number(v).toLocaleString('ko-KR') : ''; }
   else if (ds.m) S.m[ds.m] = el.value;
   else if (ds.ut) S.s[ds.ut] = el.value || '할증';
+  else if (ds.ur) { S.r = S.r || {}; S.r[ds.ur] = el.value; }
   else if (ds.st != null) S.sp[+ds.st].t = el.value;
   else return;
   update();
