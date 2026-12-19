@@ -596,16 +596,12 @@ function paintCk() {
   $('ckl').innerHTML = bl + (d.length ? `<p class="df">⚠ 기본 금액에서 바꾼 것 ${d.length}개<br>${d.join(' · ')}<br><b>고객 링크는 새 버전이에요. 고객용 페이지가 업데이트돼 있어야 열려요.</b></p>` : '<p class="same">금액은 기본값 그대로예요. 제안서 금액과 같은지 꼭 보세요.</p>');
   $('ck').checked = CK;
 }
-const BU_PARTS = ['척추(디스크)', '목(경추)', '허리(요추)', '어깨', '무릎', '팔꿈치', '손목', '발목', '고관절'];
-const BU_YEARS = ['1', '2', '3', '4', '5'];
-const buText = r => { const g = r.g === 'x' ? (r.gx || '').trim() : r.g ? r.g + '년간' : ''; return [(r.b || '').trim(), g, '부담보'].filter(Boolean).join(' '); };
+const buText = r => { const g = (r.gx || '').trim(); return [(r.b || '').trim(), g, '부담보'].filter(Boolean).join(' '); };
 function paintSp() {
   const optsFor = cur => [...SS.PICK, ...(SS.PICK.includes(cur) ? [] : [cur])].map(k => [k, (SS.LABELS[k] || SS.LABELS['']).t || '표시 없음']);
   $('sps').innerHTML = S.sp.map((r, i) => r.k === 'bu' && r.b !== undefined ? `<div class="bur" data-bi="${i}"><div class="bh"><b>부담보</b><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>
-    <label class="f">부위</label><input data-bp="${i}" value="${SS.esc(r.b || '')}" placeholder="직접 쓰거나 아래에서 고르세요" autocomplete="off">
-    <div class="chips">${BU_PARTS.map(x => `<button type="button" data-bpc="${i}" data-v="${SS.esc(x)}"${(r.b || '') === x ? ' class="on"' : ''}>${x}</button>`).join('')}</div>
-    <label class="f">기간</label><div class="chips">${BU_YEARS.map(y => `<button type="button" data-bg="${i}" data-v="${y}"${r.g === y ? ' class="on"' : ''}>${y}년</button>`).join('')}<button type="button" data-bg="${i}" data-v="x"${r.g === 'x' ? ' class="on"' : ''}>직접</button><button type="button" data-bg="${i}" data-v=""${!r.g ? ' class="on"' : ''}>기간 없음</button></div>
-    ${r.g === 'x' ? `<input data-bgx="${i}" value="${SS.esc(r.gx || '')}" placeholder="예: 가입 후 3년 6개월간" style="margin-top:6px">` : ''}
+    <label class="f">부위</label><input data-bp="${i}" value="${SS.esc(r.b || '')}" placeholder="예: 위, 대장, 척추(디스크), 손목" autocomplete="off">
+    <label class="f">기간</label><input data-bgx="${i}" value="${SS.esc(r.gx || '')}" placeholder="예: 5년간, 6개월간, 가입 후 3년 6개월간" autocomplete="off">
     <p class="bprev">고객 카드: <b id="bp_${i}">${SS.esc(buText(r))}</b></p></div>`
     : `<div class="sp"><select data-sk="${i}" aria-label="표시">${optsFor(r.k || '').map(([k, t]) => `<option value="${k}"${r.k === k ? ' selected' : ''}>${t}</option>`).join('')}</select><textarea data-st="${i}" rows="2" aria-label="특이사항 원문">${SS.esc(r.t)}</textarea><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>`).join('') || '<p class="hint" style="margin:0">부담보나 특이사항이 없으면 비워 두세요. 표지에 칸이 나오지 않아요.</p>';
 }
@@ -655,8 +651,6 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.closest('#t')) setType(b.dataset.k);
   else if (b.dataset.hg) { S.hg = +b.dataset.hg; SS.units(S.t).forEach(([k]) => { if (S.s[k] && S.s[k] !== 'x') S.s[k] = `${S.hg}등급 할증`; }); CK = false; paintUnits(); update(); }
-  else if (b.dataset.bpc != null) { const i = +b.dataset.bpc; S.sp[i].b = b.dataset.v; buSync(i); CK = false; paintSp(); update(); }
-  else if (b.dataset.bg != null) { const i = +b.dataset.bg; S.sp[i].g = b.dataset.v; buSync(i); CK = false; paintSp(); update(); }
   else if (b.dataset.lim) { const v = +b.dataset.lim; S.am = v === 5000 ? {} : {gi:v, go:SS.LIM[v], ji:v, jo:SS.LIM[v]}; CK = false; paintAm(); update(); }
   else if (b.closest('#sg')) { S.sg = b.dataset.k; S.sgSet = true; paint(); }
   else if (b.dataset.sd != null) { S.sp.splice(+b.dataset.sd, 1); CK = false; paintSp(); update(); }
@@ -671,8 +665,8 @@ $('cfgdef').addEventListener('click', () => {
   defArm = 0; $('cfgdef').textContent = '처음 값으로 되돌리기'; CFG = defCfg(); saveCfg(); paintCfg(); paint();
 });
 $('addsp').addEventListener('click', () => { S.sp.push({k: '', t: ''}); CK = false; paintSp(); update(); const t = document.querySelector(`[data-st="${S.sp.length - 1}"]`); t && t.focus(); });
-$('addbu').addEventListener('click', () => { S.sp.push({k: 'bu', t: '', b: '', g: ''}); CK = false; paintSp(); update(); const t = document.querySelector(`[data-bp="${S.sp.length - 1}"]`); t && t.focus(); });
-const buSync = i => { const r = S.sp[i]; r.t = r.b || r.g ? buText(r) : ''; const e = document.getElementById('bp_' + i); if (e) e.textContent = buText(r); };
+$('addbu').addEventListener('click', () => { S.sp.push({k: 'bu', t: '', b: '', gx: ''}); CK = false; paintSp(); update(); const t = document.querySelector(`[data-bp="${S.sp.length - 1}"]`); t && t.focus(); });
+const buSync = i => { const r = S.sp[i]; r.t = r.b || r.gx ? buText(r) : ''; const e = document.getElementById('bp_' + i); if (e) e.textContent = buText(r); };
 document.addEventListener('input', e => {
   const el = e.target, ds = el.dataset;
   if (el.id === 'n') S.n = el.value;
