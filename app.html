@@ -38,6 +38,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{flex:1 1 auto;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Pretendard,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+#zbox .btn{flex:1;min-width:0;padding:10px 4px}#zbox .btn[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
 .won{position:relative}.won input{padding-right:40px;font-size:20px;font-weight:800}.won span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--sub);font-weight:700}
 .fix{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.fix b{width:100%;font-size:13px;color:var(--sub)}.fix span{background:var(--gs);color:var(--g);font-weight:700;font-size:15px;border-radius:10px;padding:6px 10px}
 #meta>div:last-child{max-width:200px}
@@ -168,6 +169,7 @@ header .in{position:relative;padding-right:64px}.gear{position:absolute;top:10px
     <div class="cg"><h3><i>1</i>설계사 정보 <small class="sm">고객에게 보이는 문의처</small></h3><div class="cr"><label class="f" for="c_nm">이름</label><input id="c_nm" data-c="nm"></div><div class="cr"><label class="f" for="c_tt">직함</label><input id="c_tt" data-c="tt" placeholder="예: PA"></div>
     <div class="cr"><label class="f" for="c_ph">전화번호</label><input id="c_ph" data-c="ph" inputmode="tel"></div></div>
     <div class="cg"><h3><i>2</i>상품명 <small class="sm">상품이 바뀌면 여기서 고쳐요</small></h3><div id="cprod"></div></div>
+    <div class="cg"><h3><i>3</i>화면 크기 <small class="sm">글씨가 작으면 키우세요</small></h3><div class="row" id="zbox" style="gap:6px"><button class="btn ghost" type="button" data-z="1">보통</button><button class="btn ghost" type="button" data-z="1.25">크게</button><button class="btn ghost" type="button" data-z="1.5">더 크게</button><button class="btn ghost" type="button" data-z="1.8">아주 크게</button></div><p class="hint" id="zinfo" style="margin:6px 0 0"></p></div>
     <p class="hint" style="margin:16px 0 0">⚠ 상품명만 바뀌어요. 새 상품에서 보장 금액이나 보상제외 문구가 달라졌다면 앱 안의 보장 문구도 고쳐야 해요.</p>
     <div class="row"><button class="btn ghost" id="cfgdef" type="button">처음 값으로 되돌리기</button><button class="btn" id="cfgok" type="button">저장하고 닫기</button></div>
   </section>
@@ -701,6 +703,13 @@ document.addEventListener('click', e => {
   }
   else if (b.dataset.sd != null) { S.sp.splice(+b.dataset.sd, 1); CK = false; paintSp(); update(); }
 });
+(function(){ const ZK = 'silson_zoom'; const de = document.documentElement;
+  const paintZ = z => { de.style.zoom = z === 1 ? '' : String(z); document.querySelectorAll('#zbox [data-z]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.z === z))); const i = document.getElementById('zinfo'); if (i) i.textContent = '지금 화면 폭: ' + Math.round(innerWidth) + 'px'; };
+  let z = 1; try { z = +localStorage.getItem(ZK) || 1; } catch (e) {}
+  paintZ(z);
+  document.getElementById('zbox').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; z = +b.dataset.z; try { localStorage.setItem(ZK, String(z)); } catch (e2) {} paintZ(z); });
+  addEventListener('resize', () => paintZ(z));
+})();
 $('cfgbtn').addEventListener('click', () => showCfg($('cfg').hidden));
 function showList(on) { $('savedbox').hidden = !on; $('listbtn').setAttribute('aria-expanded', on); if (on) $('savedbox').scrollIntoView({behavior: 'smooth', block: 'start'}); }
 $('listbtn').addEventListener('click', () => showList($('savedbox').hidden));
