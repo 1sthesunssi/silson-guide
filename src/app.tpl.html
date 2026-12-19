@@ -294,14 +294,15 @@ function paintCk() {
   $('ckl').innerHTML = bl + (d.length ? `<p class="df">⚠ 기본 금액에서 바꾼 것 ${d.length}개<br>${d.join(' · ')}<br><b>고객 링크는 새 버전이에요. 고객용 페이지가 업데이트돼 있어야 열려요.</b></p>` : '<p class="same">금액은 기본값 그대로예요. 제안서 금액과 같은지 꼭 보세요.</p>');
   $('ck').checked = CK;
 }
-const buYM = r => { if (r.y !== undefined) return [+r.y || 0, +r.m || 0]; const g = r.gx || '', y = /(\d+)\s*년/.exec(g), m = /(\d+)\s*개월/.exec(g); return [y ? +y[1] : 0, m ? +m[1] : 0]; };
-const buGi = r => { const [y, m] = buYM(r); return [y ? y + '년' : '', m ? m + '개월' : ''].filter(Boolean).join(' ') + (y || m ? '간' : ''); };
+const buAll = r => r.y === 'all' || (r.y === undefined && /전기간/.test(r.gx || ''));
+const buYM = r => { if (buAll(r)) return [0, 0]; if (r.y !== undefined) return [+r.y || 0, +r.m || 0]; const g = r.gx || '', y = /(\d+)\s*년/.exec(g), m = /(\d+)\s*개월/.exec(g); return [y ? +y[1] : 0, m ? +m[1] : 0]; };
+const buGi = r => { if (buAll(r)) return '전기간'; const [y, m] = buYM(r); return [y ? y + '년' : '', m ? m + '개월' : ''].filter(Boolean).join(' ') + (y || m ? '간' : ''); };
 const buText = r => { const g = buGi(r); return [(r.b || '').trim(), g].filter(Boolean).join(' '); };
 function paintSp() {
   const optsFor = cur => [...SS.PICK, ...(SS.PICK.includes(cur) ? [] : [cur])].map(k => [k, (SS.LABELS[k] || SS.LABELS['']).t || '표시 없음']);
   $('sps').innerHTML = S.sp.map((r, i) => r.k === 'bu' && r.b !== undefined ? `<div class="bur" data-bi="${i}"><div class="bh"><b>부담보</b><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>
     <div class="rw"><label class="f">부위</label><input data-bp="${i}" value="${SS.esc(r.b || '')}" placeholder="예: 위, 대장, 척추, 손목" autocomplete="off"></div>
-    <div class="rw"><label class="f">기간</label><div class="pr"><select data-by="${i}" aria-label="년">${[0,1,2,3,4,5].map(n => `<option value="${n}"${buYM(r)[0] === n ? ' selected' : ''}>${n}</option>`).join('')}</select><span>년</span><select data-bm="${i}" aria-label="개월">${[0,1,2,3,4,5,6,7,8,9,10,11].map(n => `<option value="${n}"${buYM(r)[1] === n ? ' selected' : ''}>${n}</option>`).join('')}</select><span>개월</span></div></div>
+    <div class="rw"><label class="f">기간</label><div class="pr"><select data-by="${i}" aria-label="년">${[0,1,2,3,4,5].map(n => `<option value="${n}"${!buAll(r) && buYM(r)[0] === n ? ' selected' : ''}>${n}</option>`).join('')}<option value="all"${buAll(r) ? ' selected' : ''}>전기간</option></select><span>${buAll(r) ? '' : '년'}</span><select data-bm="${i}" aria-label="개월"${buAll(r) ? ' disabled style="visibility:hidden"' : ''}>${[0,1,2,3,4,5,6,7,8,9,10,11].map(n => `<option value="${n}"${buYM(r)[1] === n ? ' selected' : ''}>${n}</option>`).join('')}</select><span>${buAll(r) ? '' : '개월'}</span></div></div>
     </div>`
     : `<div class="sp"><select data-sk="${i}" aria-label="표시">${optsFor(r.k || '').map(([k, t]) => `<option value="${k}"${r.k === k ? ' selected' : ''}>${t}</option>`).join('')}</select><textarea data-st="${i}" rows="2" aria-label="특이사항 원문">${SS.esc(r.t)}</textarea><button type="button" data-sd="${i}" aria-label="이 줄 지우기">✕</button></div>`).join('') || '<p class="hint" style="margin:0">부담보가 없으면 "부담보 없음"으로 두세요. 카드에 아무것도 나오지 않아요.</p>';
   paintBsw();
@@ -395,7 +396,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const el = e.target, ds = el.dataset;
   if (el.id === 'ck') { CK = el.checked; update(); return; }
-  if (ds.by != null || ds.bm != null) { const i = +(ds.by ?? ds.bm), r = S.sp[i]; const [y, m] = buYM(r); r.y = ds.by != null ? +el.value : y; r.m = ds.bm != null ? +el.value : m; r.gx = buGi(r); buSync(i); CK = false; update(); return; }
+  if (ds.by != null || ds.bm != null) { const i = +(ds.by ?? ds.bm), r = S.sp[i]; const [y, m] = buYM(r); if (ds.by != null && el.value === 'all') { r.y = 'all'; r.m = 0; } else { r.y = ds.by != null ? +el.value : y; r.m = ds.bm != null ? +el.value : m; } r.gx = buGi(r); buSync(i); CK = false; paintSp(); update(); return; }
   if (ds.us) { S.s[ds.us] = el.value === 'x' ? 'x' : el.value === 'h' ? `${hgOf()}등급 할증` : ''; if (!S.s[ds.us]) delete S.s[ds.us]; CK = false; paintUnits(); update(); }
   else if (ds.sk != null) { S.sp[+ds.sk].k = el.value; CK = false; update(); }
 });
