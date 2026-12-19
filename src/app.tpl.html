@@ -249,9 +249,9 @@ function paint() {
 function hgOf() { const v = SS.units(S.t).map(([k]) => S.s[k]).find(v => v && v !== 'x'); const n = parseInt(v, 10); return n >= 1 && n <= 13 ? n : (S.hg || 1); }
 function paintUnits() {
   const modeOf = k => { const v = S.s[k] || ''; return v === 'x' ? 'x' : v ? 'h' : 'n'; };
-  const cell = (k, l, cls) => { const m = modeOf(k); return `<div class="uc ${m}${cls ? ' ' + cls : ''}" data-u="${k}"><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${m==='n'?' selected':''}>정상</option><option value="h"${m==='h'?' selected':''}>할증</option><option value="x"${m==='x'?' selected':''}>가입불가</option></select></div>`; };
+  const cell = (k, l, cls) => { const m = modeOf(k); return `<div class="uc ${m}${cls ? ' ' + cls : ''}" data-u="${k}"><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${m==='n'?' selected':''}>가입</option><option value="h"${m==='h'?' selected':''}>할증</option><option value="x"${m==='x'?' selected':''}>가입불가</option></select></div>`; };
   const grp = S.t === 'ill' ? [['입원', 'I'], ['외래', 'O']] : [['급여', 'G'], ['중증 비급여', 'J'], ['비중증 비급여', 'B']];
-  $('units').innerHTML = '<p class="uhint">기본은 전부 정상이에요. 달라진 담보만 바꾸세요.</p><div class="uh"><span></span><span>상해</span><span>질병</span></div>'
+  $('units').innerHTML = '<p class="uhint">기본은 전부 가입이에요. 할증이나 가입불가인 담보만 바꾸세요.</p><div class="uh"><span></span><span>상해</span><span>질병</span></div>'
     + grp.map(([n, g]) => `<div class="ug"><span class="gn">${n}</span>${cell(g + 'sh', n + ' 상해')}${cell(g + 'jb', n + ' 질병')}</div>`).join('')
     + (S.t === 'ill' ? '' : `<div class="ug"><span class="gn">3대 비급여<small>상해·질병 같이</small></span>${cell('T3', '3대 비급여', 'one')}</div>`);
   const vs = SS.units(S.t).map(([k]) => S.s[k]).filter(Boolean), r = S.r || {};
@@ -293,7 +293,7 @@ const buRows = () => S.sp.filter(r => r.k === 'bu' && (r.t || '').trim());
 function paintSum() {
   const xs = SS.units(S.t).filter(([k]) => S.s[k] === 'x').length, hs = SS.units(S.t).filter(([k]) => S.s[k] && S.s[k] !== 'x').length, bs = buRows().length;
   const chip = (n, t, c) => `<span class="sc ${n ? c : 'z'}">${t} ${n}</span>`;
-  $('insum').innerHTML = !S.t ? '' : `<div class="sumbar">${chip(xs, '가입불가', 'x')}${chip(hs, '할증', 'h')}${chip(bs, '부담보', 'b')}${xs + hs + bs ? '' : '<span class="sc ok">전부 정상</span>'}</div>`;
+  $('insum').innerHTML = !S.t ? '' : `<div class="sumbar">${chip(xs, '가입불가', 'x')}${chip(hs, '할증', 'h')}${chip(bs, '부담보', 'b')}${xs + hs + bs ? '' : '<span class="sc ok">전부 가입</span>'}</div>`;
 }
 
 let code = '', link = '', timer = 0, pvTimer = 0;
