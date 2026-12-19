@@ -348,7 +348,7 @@ function preview() {
 
 function setType(t) {
   if (S.t === t) return;
-  S.t = t; S.pn = prodFor(t); S.s = {}; S.r = {}; S.am = {}; S.m = {gr: S.m.gr || '1급'};
+  S.t = t; S.pn = prodFor(t); S.s = {}; S.r = {}; S.am = {}; if (SS.isIll(t)) S.sp = []; S.m = {gr: S.m.gr || '1급'};
   if (!S.sgSet) S.sg = (SS.TYPES[t] || {}).sign || 'phone';
   paint();
 }

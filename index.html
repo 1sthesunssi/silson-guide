@@ -476,7 +476,7 @@ function spRows(d) {
     auto.push({k: 'w' + kind, t: why});
   });
   const rank = r => ({na: 1, wna: 1, hz: 2, whz: 2, bu: 3})[r.k] || 0;
-  const base = (d.sp || []).filter(r => (r.t || '').trim() && !(r.t.trim() === ILL_DEFAULT[0].t && !r.k));
+  const base = (d.sp || []).filter(r => (r.t || '').trim() && !(r.t.trim() === ILL_DEFAULT[0].t && !r.k) && !(isIll(d.t) && r.k === 'bu'));
   if (isIll(d.t)) base.unshift(Object.assign({}, ILL_DEFAULT[0]));
   return [...base, ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
@@ -499,6 +499,7 @@ const ILL_DEFAULT = [
 ];
 
 function buBox(d) {
+  if (isIll(d.t)) return '';
   const rows = (d.sp || []).filter(r => r.k === 'bu' && (r.t || '').trim());
   if (!rows.length) return '';
   return `<div class="bubox"><b>⚠ 부담보</b><p>${rows.map(r => nl(r.t.trim().replace(/\s*부담보\s*$/, '') || r.t.trim())).join(' / ')}</p></div>`;
