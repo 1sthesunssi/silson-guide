@@ -17,6 +17,7 @@ header .in{max-width:1240px;margin:0 auto;padding:18px 20px;display:flex;justify
 header h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
 header p{margin:2px 0 0;font-size:14px;opacity:.9}
 .hb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.cfg{border:2px solid var(--g)}.ro{background:var(--bg,#f4f5f7);color:#555}#cprod{display:grid;gap:8px}#cprod label{font-size:13px;color:var(--sub);font-weight:700}
+.svl{display:grid;gap:8px}.svi{display:flex;align-items:center;gap:8px;border:1px solid var(--line,#e3e5ea);border-radius:12px;padding:8px 10px}.svi .who{flex:1;min-width:0}.svi .who b{display:block;font-size:16px}.svi .who span{font-size:13px;color:var(--sub)}.svi button{border:0;border-radius:10px;height:40px;padding:0 12px;font:700 14px Pretendard,sans-serif;cursor:pointer;background:var(--ps);color:var(--p)}.svi button.del{background:#f1f2f4;color:#666}.svi button.del.warn{background:#ffe9e9;color:#c62828}
 .reset{background:#fff;color:var(--g);border:0;border-radius:12px;font:700 15px Pretendard,sans-serif;padding:0 16px;height:44px;cursor:pointer}
 .reset.warn{background:#ffe9e9;color:#c62828}
 main{max-width:1240px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
@@ -75,6 +76,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <p class="hint">⚠ 상품명만 바뀌어요. 새 상품에서 보장 금액이나 보상제외 문구가 달라졌다면 앱 안의 보장 문구도 고쳐야 해요.</p>
     <div class="row"><button class="btn ghost" id="cfgdef" type="button">처음 값으로 되돌리기</button><button class="btn" id="cfgok" type="button">닫기</button></div>
   </section>
+  <section class="box" id="savedbox"><h2>📁 저장한 고객</h2>
+    <div id="saved"></div>
+    <p class="hint">이 기기에만 저장돼요. 다른 사람은 못 봐요. 불러오면 입력 칸이 그 고객 내용으로 바뀌어요.</p>
+  </section>
   <section class="box"><h2><i>1</i>고객과 가입 종류</h2>
     <label class="f" for="n">고객 이름</label><input id="n" autocomplete="off" placeholder="예: 홍길동">
     <label class="f" style="margin-top:14px">가입 종류 (꼭 골라 주세요)</label><div class="seg" id="t"></div>
@@ -116,6 +121,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <section class="box"><h2>미리보기</h2>
     <p class="need" id="pvlock" hidden>필수 항목이 비어 있어서 아래는 연습용 화면이에요. 고객에게 보낼 수 없어요.</p>
     <div class="phone"><iframe id="pv" title="고객 화면 미리보기" sandbox="allow-scripts"></iframe></div>
+    <div class="row"><button class="btn" id="svkeep" type="button">이 고객 저장</button><button class="btn ghost" id="svhtml" type="button">HTML 파일로 받기</button><button class="btn ghost" id="svpdf" type="button">PDF로 저장</button></div>
+    <p class="ok" id="oks"></p>
   </section>
 </div>
 </main>
@@ -542,6 +549,53 @@ $('reset').addEventListener('click', () => {
   armed = false; $('reset').textContent = '새 고객'; $('reset').classList.remove('warn');
   S = fresh(); paint(); $('n').focus();
 });
+
+/* ---------- 저장 ---------- */
+const SKEY = 'silson-saved-v1';
+let SAVED = []; try { SAVED = JSON.parse(localStorage.getItem(SKEY) || '[]') || []; } catch (e) {}
+const putSaved = () => { try { localStorage.setItem(SKEY, JSON.stringify(SAVED)); return true; } catch (e) { return false; } };
+const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+let delArm = -1;
+function paintSaved() {
+  $('saved').innerHTML = SAVED.length ? '<div class="svl">' + SAVED.map((r, i) => `<div class="svi"><div class="who"><b>${SS.esc(r.S.n)} 고객님</b><span>${SS.esc((SS.TYPES[r.S.t] || {}).label || '')} · 월 ${Number(r.S.p || 0).toLocaleString('ko-KR')}원 · ${fmtDate(r.at)}</span></div><button type="button" data-ld="${i}">불러오기</button><button type="button" class="del${delArm === i ? ' warn' : ''}" data-dl="${i}">${delArm === i ? '한 번 더' : '지우기'}</button></div>`).join('') + '</div>'
+    : '<p class="hint" style="margin:0">아직 저장한 고객이 없어요. 미리보기 아래 "이 고객 저장"을 누르면 여기에 쌓여요.</p>';
+}
+function msg(t) { $('oks').textContent = t; setTimeout(() => $('oks').textContent = '', 5000); }
+function ready() { if (!link) { msg('필수 항목(고객 이름·가입 종류·보험료·설계사 정보)을 다 넣어야 저장할 수 있어요.'); return false; } return true; }
+function fileHtml(autoPrint) {
+  const d = data();
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + SS.esc(d.n) + '님 실손보험 제안서</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><style>' + CARDS_CSS + '</style></head><body>' + SS.deck(d) + '<scr' + 'ipt>(' + SS.initDeck.toString() + ')(document);' + (autoPrint ? 'setTimeout(function(){print()},800);' : '') + '</scr' + 'ipt></body></html>';
+}
+function fname() { return `${S.n.trim()}님 실손보험 제안서`.replace(/[\\/:*?"<>|]/g, ''); }
+$('svkeep').addEventListener('click', () => {
+  if (!ready()) return;
+  const copyS = JSON.parse(JSON.stringify(S));
+  const i = S._sid ? SAVED.findIndex(r => r.id === S._sid) : -1;
+  if (i < 0) { S._sid = copyS._sid = Date.now().toString(36); SAVED.unshift({id: S._sid, at: Date.now(), S: copyS}); }
+  else { SAVED.splice(i, 1); SAVED.unshift({id: S._sid, at: Date.now(), S: copyS}); }
+  save();
+  msg(putSaved() ? `${S.n} 고객님을 저장했어요. 위 "저장한 고객"에서 언제든 다시 불러올 수 있어요.` : '저장 공간이 막혀서 저장하지 못했어요. HTML 파일로 받아 두세요.');
+  paintSaved();
+});
+$('svhtml').addEventListener('click', () => {
+  if (!ready()) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([fileHtml(false)], {type: 'text/html'}));
+  a.download = fname() + '.html'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  msg('HTML 파일을 내려받았어요. 다운로드 폴더에서 열면 카드뉴스가 그대로 보여요. 안 받아졌다면 아래 공유용 앱에서 받아 주세요.');
+});
+$('svpdf').addEventListener('click', () => {
+  if (!ready()) return;
+  const w = window.open(URL.createObjectURL(new Blob([fileHtml(true)], {type: 'text/html'})), '_blank');
+  msg(w ? '새 창에서 인쇄 화면이 열려요. 대상(프린터)을 "PDF로 저장"으로 고르고 저장을 누르세요.' : '새 창이 막혔어요. "HTML 파일로 받기"로 받은 파일을 열고 Ctrl+P → "PDF로 저장"을 고르세요.');
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ld != null) { const r = SAVED[+b.dataset.ld]; if (!r) return; S = Object.assign(fresh(), JSON.parse(JSON.stringify(r.S)), {_sid: r.id}); paint(); window.scrollTo({top: 0}); msg(''); }
+  else if (b.dataset.dl != null) { const i = +b.dataset.dl; if (delArm !== i) { delArm = i; paintSaved(); setTimeout(() => { if (delArm === i) { delArm = -1; paintSaved(); } }, 3000); return; } delArm = -1; SAVED.splice(i, 1); putSaved(); paintSaved(); }
+});
+paintSaved();
 
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
