@@ -154,7 +154,7 @@ function sec5(d) {
   if (!t3.x) {
     const T = tg(t3);
     S.push(['3대 비급여 · 중증 (상해·질병 / 입·통원)', `<div class="items"><div class="it yl"><div class="nm">근골격계 이학요법치료·체외충격파치료${T}</div><div class="amt">${fm(A.t1)}</div><div class="ded">자기부담금: 3만원 vs 30% 중 큰 금액 (행위료, 약제비, 치료재료대 포함)</div><div class="cnt">보장횟수: 50회</div></div><p class="nt" style="padding-left:0;font-size:14px;margin-top:6px">▶ 근골격계 기능 개선 및 통증감소를 위하여 실시하는 치료행위(FIMS, 신장분사치료, 도수치료, 증식치료, 비침습적 무통증 신호요법 등)</p><div class="it yl"><div class="nm">주사료${T}</div><div class="amt">${fm(A.t2)}</div><div class="ded">자기부담금: 3만원 vs 30% 중 큰 금액 (치료행위를 합산)</div><div class="cnt">보장횟수: 50회</div></div><p class="nt" style="padding-left:0;font-size:14px;margin-top:6px">▶ 항암제, 항생제, 희귀의약품 주사료는 3대 비급여 주사료 한도(${fm(A.t2)})를 차감하지 않고, 일반 급여/비급여 의료비 기준으로 본 심사 후 보상</p><div class="it yl"><div class="nm">자기공명영상진단${T}</div><div class="amt">${fm(A.t3)}</div><div class="ded">자기부담금: 3만원 vs 30% 중 큰 금액 (조영제, 판독료 포함)</div><div class="cnt">보장횟수: 무제한</div></div><p class="nt" style="padding-left:0;font-size:14px;margin-top:6px">▶ MRI/MRA. 보건복지부에서 고시하는 [건강보험 행위 급여, 비급여 목록표 및 급여 상대가치점수]상의 MRI/MRA 범주에 따름. 자기공명영상진단 결과를 다른 의료기관에서 판독하는 경우 포함</p></div>` + buBox(d)]);
-    S.push(['3대 비급여 · 비중증 (상해·질병 / 입·통원)', `<div class="items pp"><div class="it "><div class="nm">자기공명영상진단 (상해·질병 / 입·통원)${T}</div><div class="amt">${fm(A.mri)}</div><div class="ded">자기부담금: 5만원 vs 50% 중 큰 금액 (조영제, 판독료 포함)</div><div class="cnt">보장횟수: 무제한</div></div></div>${buBox(d)}<div class="xbox">비중증 경우 물리치료, 체외충격파, 도수치료, 비급여 주사제 보장 제외</div><p class="easy">중증이 아닌 비급여 진료에서는 3대 비급여 중 자기공명영상진단(MRI)만 ${fm(A.mri)} 한도로 보장되고, 물리치료·체외충격파·도수치료·비급여 주사제는 보장되지 않아요.</p>` + WARN]);
+    S.push(['3대 비급여 · 비중증 (상해·질병 / 입·통원)', `<div class="items pp"><div class="it "><div class="nm">자기공명영상진단 (상해·질병 / 입·통원)${T}</div><div class="amt">${fm(A.mri)}</div><div class="ded">자기부담금: 5만원 vs 50% 중 큰 금액 (조영제, 판독료 포함)</div><div class="cnt">보장횟수: 무제한</div></div></div>${buBox(d)}<div class="xbox">비중증 경우 근골격계 이학요법치료(도수치료·증식치료 등), 체외충격파치료, 비급여 주사제 보장 제외</div><p class="easy">중증이 아닌 비급여 진료에서는 3대 비급여 중 자기공명영상진단(MRI)만 ${fm(A.mri)} 한도로 보장되고, 근골격계 이학요법치료(도수치료·증식치료 등)·체외충격파치료·비급여 주사제는 보장되지 않아요.</p>` + WARN]);
   }
   const out = S.map(([h, b], i) => slide('보장내용 ' + (i + 1), h, b));
   out.push(slide('갱신 · 재가입 · 보험료 변동', '1년마다 갱신, 5년마다 재가입', `<div class="one">100세까지 보장 가능하나, <b>1년마다 보험료가 갱신</b>되고 <b>5년마다 재가입 시점의 약관으로 보장내용이 변경</b>될 수 있음.</div><ul class="nt"><li>실손보험은 1년마다 갱신으로 보험료가 오르거나 내리거나 변동됩니다.</li><li>실손보험을 여러 개 가지고 계실 경우 '비례보상'됩니다.</li><li>이 보험은 중도해지 시 해지환급금은 없거나 납입보험료보다 적을 수 있습니다.</li></ul><p class="easy">비례보상은 실손을 여러 개 갖고 있어도 실제 쓴 의료비 안에서 보험사끼리 나눠 보상한다는 뜻이에요.</p><h3>갱신 시 [비중증 비급여] 보상금액에 따른 할증 안내</h3><div class="steps">${STEPS.map(([l,p,t,c]) => `<div class="st"><span class="lv">${l}</span><div class="bar"><i style="width:100%;background:${c}">${t}</i></div><span class="pc">${p}</span></div>`).join('')}</div><ul class="nt"><li>할인·할증 판정기간: 다음 갱신일이 속한 달의 3개월 전 마지막 날부터 직전 1년간</li><li>예시: 갱신일이 24.07.01인 경우 3개월 전 마지막 날: 24.04.30 → 2023.05.01 ~ 2024.04.30 기간 동안의 지급보험금을 기준으로 보험료 차등제 할인·할증 구간</li><li>보험금 지급 이력은 1년마다 초기화</li><li class="red">비중증 비급여 특약의 보험료만 할증되며, 중증 비급여 특약과 실손보험료 모두 할증되는 것은 아님</li></ul><p class="easy">판정기간 동안 받은 비중증 비급여 보험금에 따라 비중증 비급여 특약 보험료만 할인되거나 할증돼요.</p>`));
@@ -172,7 +172,7 @@ const CMP = `<table class="cmp"><thead><tr><th>구분</th><th>4세대</th><th cl
 <tr><th>중증 비급여 통원</th><td>회당 20만원, 3만원 vs 30% 중 큰 금액</td><td class="n5">4세대와 동일</td></tr>
 <tr><th>비중증 비급여 입원</th><td>연간 5,000만원, 자기부담금 30%<br>입원 1회 한도 없음</td><td class="n5">연간 <span class="red">1,000만원</span>, 자기부담금 <span class="red">50%</span><br>1회 한도: 병·의원 300만원 / 종합병원 이상 1천만원</td></tr>
 <tr><th>비중증 비급여 통원</th><td>회당 20만원, 3만원 vs 30% 중 큰 금액</td><td class="n5"><span class="red">일당</span> 20만원, <span class="red">5만원 vs 50%</span> 중 큰 금액, 100일</td></tr>
-<tr><th>3대 비급여 (비중증)</th><td>근골격계 물리치료, 체외충격파치료, 비급여 주사제, MRI 보장</td><td class="n5">MRI 200만원만 보장<br><span class="red">물리치료·체외충격파·도수치료·비급여 주사제 보장 제외</span></td></tr>
+<tr><th>3대 비급여 (비중증)</th><td>근골격계 이학요법치료, 체외충격파치료, 비급여 주사제, MRI 보장</td><td class="n5">MRI 200만원만 보장<br><span class="red">근골격계 이학요법치료(도수치료·증식치료 등)·체외충격파치료·비급여 주사제 보장 제외</span></td></tr>
 <tr><th>보상하지 않는 사항</th><td>미용·성형 등</td><td class="n5">4세대와 동일<br>+ 비중증: <span class="red">미등재 신의료기술</span></td></tr>
 <tr><th>보험료 할인·할증</th><td>이용량에 따라 할인·할증 (단, 중증질환 제외)</td><td class="n5">4세대와 동일</td></tr>
 </tbody></table><p class="easy">중증 질환 치료는 4세대와 비슷하게 보장되고, 중증이 아닌 비급여 치료는 내는 돈이 늘고 보장이 줄어요.</p>`;
@@ -261,7 +261,7 @@ function kakao(d, link) {
         `- 자기공명영상진단 ${fm(A.t3)} / 자기부담금 3만원 vs 30% 중 큰 금액 / 보장횟수 무제한`,
         '', '【3대 비급여 · 비중증】 상해·질병 / 입·통원' + tag('T3'),
         `- 자기공명영상진단 ${fm(A.mri)} / 자기부담금 5만원 vs 50% 중 큰 금액 / 보장횟수 무제한`,
-        '- 비중증 경우 물리치료, 체외충격파, 도수치료, 비급여 주사제 보장 제외');
+        '- 비중증 경우 근골격계 이학요법치료(도수치료·증식치료 등), 체외충격파치료, 비급여 주사제 보장 제외');
     }
   } else {
     const row = (k, nm, amt) => st(d, k).x ? `- ${nm}: 가입불가` : `- ${nm} ${amt}${tag(k)}`;
