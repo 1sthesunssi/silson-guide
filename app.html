@@ -89,7 +89,7 @@ input,select,textarea{font-size:14.5px;padding:6px 10px;min-height:36px;border-r
 .grid{gap:8px}
 .unit.x,:root[data-theme] .unit.x{background:#22262c !important;outline:2px solid #22262c}.unit.x .nm{color:#fff}.unit.x .nm::after{content:'  가입불가';color:#ffb3b3;font-size:12px;font-weight:800;margin-left:6px}.unit.x select{background:#fff;color:#c62828;font-weight:800;border-color:#fff}
 .unit.h,:root[data-theme] .unit.h{outline:2px solid #e8710a}
-.unit .why{grid-column:1/-1;min-height:44px;font-size:13px;background:#fff;color:#15181c}
+#whys{display:grid;gap:8px;margin-top:8px}#whys:empty{display:none}.whyb{border-radius:9px;padding:8px}.whyb.hz{background:#fff4e8;outline:2px solid #e8710a}.whyb.na{background:#22262c}.whyb.na label{color:#fff}.whyb textarea{background:#fff;color:#15181c;min-height:44px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -119,7 +119,8 @@ input,select,textarea{font-size:14.5px;padding:6px 10px;min-height:36px;border-r
   </section>
   <section class="box"><h2><i>3</i>담보별 인수 결과</h2>
     <div class="units" id="units"></div>
-    <p class="hint">할증이면 표시 글(예: 1등급 할증)을 적어요. 가입불가인 담보는 표지에 회색으로 남고 세부 장에서는 빠져요.</p>
+    <div id="whys"></div>
+    <p class="hint">할증이면 표시 글(예: 1등급 할증)을 적어요. 사유는 아래 칸에 한 번만 적으면 특이사항에 자동으로 들어가요. 가입불가 담보는 표지에 회색으로 남고 세부 장에서는 빠져요.</p>
   </section>
   <section class="box"><h2><i>4</i>제안 특이사항</h2>
     <div class="sps" id="sps"></div>
@@ -191,7 +192,13 @@ const units = t => t === 'ill' ? UNITSI : UNITS5;
 /* 특이사항 = 직접 적은 줄 + 담보별 할증·가입불가 사유 (순서: 일반 → 가입불가 → 할증 → 부담보) */
 function spRows(d) {
   const rs = d.r || {}, s = d.s || {};
-  const auto = units(d.t).filter(([k]) => s[k] && (rs[k] || '').trim()).map(([k, l]) => ({k: s[k] === 'x' ? 'na' : 'hz', t: `${l} ${s[k] === 'x' ? '가입불가' : s[k]} : ${rs[k].trim()}`}));
+  const auto = [];
+  ['na', 'hz'].forEach(kind => {
+    const why = (rs[kind] || '').trim(); if (!why) return;
+    const us = units(d.t).filter(([k]) => kind === 'na' ? s[k] === 'x' : s[k] && s[k] !== 'x'); if (!us.length) return;
+    const groups = {}; us.forEach(([k, l]) => { const tag = kind === 'na' ? '가입불가' : s[k]; (groups[tag] = groups[tag] || []).push(l); });
+    auto.push({k: kind, t: Object.entries(groups).map(([tag, ls]) => `${ls.join(', ')} ${tag}`).join(' / ') + ' : ' + why});
+  });
   const rank = r => ({na: 1, hz: 2, bu: 3})[r.k] || 0;
   return [...(d.sp || []).filter(r => (r.t || '').trim()), ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
@@ -426,7 +433,7 @@ function compact(d) {
   if ((d.m || {}).gr) o.m = {gr: d.m.gr};
   const s = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k]) s[k] = d.s[k]; }); if (Object.keys(s).length) o.s = s;
   const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => r.t.trim() === ILL_DEFAULT[0].t && !r.k ? 0 : [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
-  const r = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k] && ((d.r || {})[k] || '').trim()) r[k] = d.r[k].trim(); }); if (Object.keys(r).length) o.r = r;
+  const r = {}, sv = Object.values(o.s || {}); if (sv.includes('x') && ((d.r || {}).na || '').trim()) r.na = d.r.na.trim(); if (sv.some(v => v !== 'x') && ((d.r || {}).hz || '').trim()) r.hz = d.r.hz.trim(); if (Object.keys(r).length) o.r = r;
   if ((d.w || '').trim()) o.w = d.w.trim();
   const g = ag(d), gd = {}; Object.keys(AG).forEach(k => { if (g[k] !== AG[k]) gd[k] = g[k]; }); if (Object.keys(gd).length) o.ag = gd;
   return o;
@@ -494,8 +501,11 @@ function paint() {
 function paintUnits() {
   $('units').innerHTML = SS.units(S.t).map(([k, l]) => {
     const v = S.s[k] || '', mode = v === 'x' ? 'x' : v ? 'h' : 'n';
-    return `<div class="unit ${mode}" data-u="${k}"><span class="nm">${l}</span><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${mode==='n'?' selected':''}>정상</option><option value="h"${mode==='h'?' selected':''}>할증</option><option value="x"${mode==='x'?' selected':''}>가입불가</option></select>${mode === 'h' ? `<input data-ut="${k}" value="${SS.esc(v)}" aria-label="${l} 할증 표시">` : ''}${mode !== 'n' ? `<textarea class="why" data-ur="${k}" rows="2" placeholder="${mode === 'x' ? '가입불가' : '할증'} 사유 (인수 결과 원문). 적으면 특이사항에 자동으로 들어가요" aria-label="${l} 사유">${SS.esc((S.r || {})[k] || '')}</textarea>` : ''}</div>`;
+    return `<div class="unit ${mode}" data-u="${k}"><span class="nm">${l}</span><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${mode==='n'?' selected':''}>정상</option><option value="h"${mode==='h'?' selected':''}>할증</option><option value="x"${mode==='x'?' selected':''}>가입불가</option></select>${mode === 'h' ? `<input data-ut="${k}" value="${SS.esc(v)}" aria-label="${l} 할증 표시">` : ''}</div>`;
   }).join('');
+  const vs = SS.units(S.t).map(([k]) => S.s[k]).filter(Boolean), r = S.r || {};
+  const box = (kind, title, ph) => `<div class="whyb ${kind}"><label class="f" for="why_${kind}">${title}</label><textarea id="why_${kind}" data-ur="${kind}" rows="2" placeholder="${ph}">${SS.esc(r[kind] || '')}</textarea></div>`;
+  $('whys').innerHTML = (vs.some(v => v !== 'x') ? box('hz', '할증 사유 (할증 담보 전체에 한 번만)', '예: 고혈압 약 복용 중 (인수 결과 원문)') : '') + (vs.includes('x') ? box('na', '가입불가 사유 (가입불가 담보 전체에 한 번만)', '예: 디스크 수술 이력 (인수 결과 원문)') : '');
 }
 function paintSp() {
   const optsFor = cur => [...SS.PICK, ...(SS.PICK.includes(cur) ? [] : [cur])].map(k => [k, (SS.LABELS[k] || SS.LABELS['']).t || '표시 없음']);

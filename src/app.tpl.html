@@ -88,7 +88,7 @@ input,select,textarea{font-size:14.5px;padding:6px 10px;min-height:36px;border-r
 .grid{gap:8px}
 .unit.x,:root[data-theme] .unit.x{background:#22262c !important;outline:2px solid #22262c}.unit.x .nm{color:#fff}.unit.x .nm::after{content:'  가입불가';color:#ffb3b3;font-size:12px;font-weight:800;margin-left:6px}.unit.x select{background:#fff;color:#c62828;font-weight:800;border-color:#fff}
 .unit.h,:root[data-theme] .unit.h{outline:2px solid #e8710a}
-.unit .why{grid-column:1/-1;min-height:44px;font-size:13px;background:#fff;color:#15181c}
+#whys{display:grid;gap:8px;margin-top:8px}#whys:empty{display:none}.whyb{border-radius:9px;padding:8px}.whyb.hz{background:#fff4e8;outline:2px solid #e8710a}.whyb.na{background:#22262c}.whyb.na label{color:#fff}.whyb textarea{background:#fff;color:#15181c;min-height:44px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -118,7 +118,8 @@ input,select,textarea{font-size:14.5px;padding:6px 10px;min-height:36px;border-r
   </section>
   <section class="box"><h2><i>3</i>담보별 인수 결과</h2>
     <div class="units" id="units"></div>
-    <p class="hint">할증이면 표시 글(예: 1등급 할증)을 적어요. 가입불가인 담보는 표지에 회색으로 남고 세부 장에서는 빠져요.</p>
+    <div id="whys"></div>
+    <p class="hint">할증이면 표시 글(예: 1등급 할증)을 적어요. 사유는 아래 칸에 한 번만 적으면 특이사항에 자동으로 들어가요. 가입불가 담보는 표지에 회색으로 남고 세부 장에서는 빠져요.</p>
   </section>
   <section class="box"><h2><i>4</i>제안 특이사항</h2>
     <div class="sps" id="sps"></div>
@@ -194,8 +195,11 @@ function paint() {
 function paintUnits() {
   $('units').innerHTML = SS.units(S.t).map(([k, l]) => {
     const v = S.s[k] || '', mode = v === 'x' ? 'x' : v ? 'h' : 'n';
-    return `<div class="unit ${mode}" data-u="${k}"><span class="nm">${l}</span><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${mode==='n'?' selected':''}>정상</option><option value="h"${mode==='h'?' selected':''}>할증</option><option value="x"${mode==='x'?' selected':''}>가입불가</option></select>${mode === 'h' ? `<input data-ut="${k}" value="${SS.esc(v)}" aria-label="${l} 할증 표시">` : ''}${mode !== 'n' ? `<textarea class="why" data-ur="${k}" rows="2" placeholder="${mode === 'x' ? '가입불가' : '할증'} 사유 (인수 결과 원문). 적으면 특이사항에 자동으로 들어가요" aria-label="${l} 사유">${SS.esc((S.r || {})[k] || '')}</textarea>` : ''}</div>`;
+    return `<div class="unit ${mode}" data-u="${k}"><span class="nm">${l}</span><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${mode==='n'?' selected':''}>정상</option><option value="h"${mode==='h'?' selected':''}>할증</option><option value="x"${mode==='x'?' selected':''}>가입불가</option></select>${mode === 'h' ? `<input data-ut="${k}" value="${SS.esc(v)}" aria-label="${l} 할증 표시">` : ''}</div>`;
   }).join('');
+  const vs = SS.units(S.t).map(([k]) => S.s[k]).filter(Boolean), r = S.r || {};
+  const box = (kind, title, ph) => `<div class="whyb ${kind}"><label class="f" for="why_${kind}">${title}</label><textarea id="why_${kind}" data-ur="${kind}" rows="2" placeholder="${ph}">${SS.esc(r[kind] || '')}</textarea></div>`;
+  $('whys').innerHTML = (vs.some(v => v !== 'x') ? box('hz', '할증 사유 (할증 담보 전체에 한 번만)', '예: 고혈압 약 복용 중 (인수 결과 원문)') : '') + (vs.includes('x') ? box('na', '가입불가 사유 (가입불가 담보 전체에 한 번만)', '예: 디스크 수술 이력 (인수 결과 원문)') : '');
 }
 function paintSp() {
   const optsFor = cur => [...SS.PICK, ...(SS.PICK.includes(cur) ? [] : [cur])].map(k => [k, (SS.LABELS[k] || SS.LABELS['']).t || '표시 없음']);
