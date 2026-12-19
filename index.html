@@ -418,6 +418,7 @@ header.cover h1 small{font-size:16px}
 .savehint b{color:var(--ink);font-weight:800}
 
 .spc .sl-f.sl-n{padding-left:0;font-size:15px;line-height:1.4}
+.cb-msg p+p{margin-top:6px}
 
 </style>
 </head>
@@ -466,6 +467,7 @@ const UNITS5 = [
 ];
 const UNITSI = [['Ish','상해 입원의료비'],['Ijb','질병 입원의료비'],['Osh','상해 외래의료비'],['Ojb','질병 외래의료비']];
 const units = t => isIll(t) ? UNITSI : UNITS5;
+const ilWhy = d => d.t === 'ill' ? ((d.r || {}).il || '').trim() : '';
 /* 특이사항 = 직접 적은 줄 + 담보별 할증·가입불가 사유 (순서: 일반 → 가입불가 → 할증 → 부담보) */
 function spRows(d) {
   const rs = d.r || {}, s = d.s || {};
@@ -477,7 +479,6 @@ function spRows(d) {
     auto.push({k: kind, t: Object.entries(groups).map(([tag, ls]) => `${ls.join(', ')} ${tag}`).join(' / ')});
     auto.push({k: 'w' + kind, t: why});
   });
-  if (d.t === 'ill' && (rs.il || '').trim()) auto.push({k: 'wil', t: rs.il.trim()});
   const rank = r => ({na: 1, wna: 1, hz: 2, whz: 2, bu: 3})[r.k] || 0;
   const base = (d.sp || []).filter(r => (r.t || '').trim() && !(r.t.trim() === ILL_DEFAULT[0].t && !r.k) && !(isIll(d.t) && r.k === 'bu'));
   return [...base, ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
@@ -554,7 +555,7 @@ function cover(d) {
 ${specials(d)}
 </div>
 ${d.t === 'grp' ? '<div class="cb-notice"><span class="cb-bell">🔔</span><p>단체연계형 실손을 가입하기 위해서는 <b>퇴직예정원</b> or <b>경력증명서</b>를 제출해 주셔야 합니다!</p></div>' : ''}
-${(d.w || '').trim() ? `<div class="cb-msg"><b>MEMO</b><p>${nl(d.w.trim())}</p></div>` : ''}
+${[ilWhy(d), (d.w || '').trim()].filter(Boolean).length ? `<div class="cb-msg"><b>MEMO</b>${[ilWhy(d), (d.w || '').trim()].filter(Boolean).map(t => `<p>${nl(t)}</p>`).join('')}</div>` : ''}
 <p class="cb-hint">옆으로 넘겨서 보세요 →</p>
 </div></div>`;
 }
@@ -660,7 +661,7 @@ function kakao(d, link) {
   const m = Object.assign({}, fixed(d.t), d.m || {}), L = [], a = ag(d), A = amo(d);
   const ill = isIll(d.t);
   L.push('[DB손해보험_실손의료비보험 가입 안내]', '', `안녕하세요! ${d.n} 고객님!`, '실손의료비보험 제안사항을 정리해 드립니다.', '');
-  if ((d.w || '').trim()) L.push(d.w.trim(), '');
+  { const memo = [ilWhy(d), (d.w || '').trim()].filter(Boolean); if (memo.length) L.push(memo.join('\n'), ''); }
   L.push(`■ 상품명: ${d.pn || TYPES[d.t].prod}`, `■ 보험료: 월 ${won(d.p)}원`);
   L.push(`■ ${m.pay} / 갱신 주기 ${m.rn} / 만기 ${m.mt} / 납기 ${m.pt} / 재가입 주기 ${m.rr} / 최종보장연령 ${m.age || '100세'}`);
   L.push(`■ 담당자: DB손해보험 ${a.nm}  ${a.ph}`);
