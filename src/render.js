@@ -10,13 +10,15 @@ const TYPES = {
   ren: {label:'만기재가입', prod:'실손의료비보험(만기재가입)2605', sign:'phone'},
   cvt: {label:'전환용', prod:'실손의료비보험(계약전환용)2605', sign:'phone'},
   rep: {label:'재매입', prod:'실손의료비보험(재매입용)2611', sign:'phone'},
-  ill: {label:'유병력자', prod:'간편실손의료비보험(유병력자용)2711', sign:'phone'}
+  ill: {label:'유병력자 신규', prod:'간편실손의료비보험(유병력자용)2711', sign:'phone'},
+  ilr: {label:'유병력자 만기재가입', prod:'간편실손의료비보험(유병력자용)2504_만기재가입용', sign:'phone'}
 };
 const FIXED = {
   five: {pay:'월납', mt:'5년', pt:'5년', rn:'1년', rr:'5년', age:'100세'},
   ill:  {pay:'월납', mt:'3년', pt:'3년', rn:'1년', rr:'3년', age:'100세'}
 };
-const fixed = t => t === 'ill' ? FIXED.ill : FIXED.five;
+const isIll = t => t === 'ill' || t === 'ilr';
+const fixed = t => isIll(t) ? FIXED.ill : FIXED.five;
 /* 보장 금액 (만원). 제안서와 다르면 d.am 으로 바꿔 넣음 */
 const AM = {gi:5000, go:20, ji:5000, jo:20, bi:1000, bo:20, t1:350, t2:250, t3:300, mri:200, ii:5000, io:20};
 const AMK = {five:['gi','go','ji','jo'], ill:[]};
@@ -36,7 +38,7 @@ const UNITS5 = [
   ['T3','3대 비급여 (중증·비중증)']
 ];
 const UNITSI = [['Ish','상해 입원의료비'],['Ijb','질병 입원의료비'],['Osh','상해 외래의료비'],['Ojb','질병 외래의료비']];
-const units = t => t === 'ill' ? UNITSI : UNITS5;
+const units = t => isIll(t) ? UNITSI : UNITS5;
 /* 특이사항 = 직접 적은 줄 + 담보별 할증·가입불가 사유 (순서: 일반 → 가입불가 → 할증 → 부담보) */
 function spRows(d) {
   const rs = d.r || {}, s = d.s || {};
@@ -50,7 +52,7 @@ function spRows(d) {
   });
   const rank = r => ({na: 1, wna: 1, hz: 2, whz: 2, bu: 3})[r.k] || 0;
   const base = (d.sp || []).filter(r => (r.t || '').trim() && !(r.t.trim() === ILL_DEFAULT[0].t && !r.k));
-  if (d.t === 'ill') base.unshift(Object.assign({}, ILL_DEFAULT[0]));
+  if (isIll(d.t)) base.unshift(Object.assign({}, ILL_DEFAULT[0]));
   return [...base, ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 
@@ -100,10 +102,10 @@ function coverGroup(d, g, label, amt) {
 }
 function prodHTML(d) {
   const p = esc(d.pn || TYPES[d.t].prod);
-  return d.t === 'ill' ? p.replace('(유병력자용)', '<em>(유병력자용)</em>') : p;
+  return isIll(d.t) ? p.replace('(유병력자용)', '<em>(유병력자용)</em>') : p;
 }
 function cover(d) {
-  const ill = d.t === 'ill', m = Object.assign({}, fixed(d.t), d.m || {}), A = amo(d);
+  const ill = isIll(d.t), m = Object.assign({}, fixed(d.t), d.m || {}), A = amo(d);
   const meta = [esc(m.pay), `갱신 주기 ${esc(m.rn)}`, `만기 ${esc(m.mt)} / 납기 ${esc(m.pt)}`, `재가입 주기 ${esc(m.rr)}`, `최종보장연령 ${esc(m.age || '100세')}`, `상해급수 ${esc(m.gr || '')}`];
   const rows = ill
     ? coverRow('상해 입원의료비', fm(A.ii), st(d,'Ish')) + coverRow('질병 입원의료비', fm(A.ii), st(d,'Ijb')) +
@@ -207,7 +209,7 @@ function proc(d) {
 
 function deck(d) {
   d = norm(d);
-  return `<div class="wrap"><div class="deck" id="deck">${cover(d)}${d.t === 'ill' ? secI(d) : sec5(d)}${proc(d)}</div><nav class="nav"><button id="prev" aria-label="이전 카드">이전</button><div><div class="dots" id="dots"></div><div class="cnt2" id="cnt"></div></div><button id="next" aria-label="다음 카드">다음</button></nav></div>`;
+  return `<div class="wrap"><div class="deck" id="deck">${cover(d)}${isIll(d.t) ? secI(d) : sec5(d)}${proc(d)}</div><nav class="nav"><button id="prev" aria-label="이전 카드">이전</button><div><div class="dots" id="dots"></div><div class="cnt2" id="cnt"></div></div><button id="next" aria-label="다음 카드">다음</button></nav></div>`;
 }
 function initDeck(doc) {
   const $ = id => doc.getElementById(id), win = doc.defaultView;
@@ -227,7 +229,7 @@ function initDeck(doc) {
 function kakao(d, link) {
   d = norm(d);
   const m = Object.assign({}, fixed(d.t), d.m || {}), L = [], a = ag(d), A = amo(d);
-  const ill = d.t === 'ill';
+  const ill = isIll(d.t);
   L.push('[DB손해보험_실손의료비보험 가입 안내]', '', `안녕하세요! ${d.n} 고객님!`, '실손의료비보험 제안사항을 정리해 드립니다.', '');
   if ((d.w || '').trim()) L.push(d.w.trim(), '');
   L.push(`■ 상품명: ${d.pn || TYPES[d.t].prod}`, `■ 보험료: 월 ${won(d.p)}원`);
@@ -288,7 +290,7 @@ function compact(d) {
   const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => r.t.trim() === ILL_DEFAULT[0].t && !r.k ? 0 : [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
   const r = {}, sv = Object.values(o.s || {}); if (sv.includes('x') && ((d.r || {}).na || '').trim()) r.na = d.r.na.trim(); if (sv.some(v => v !== 'x') && ((d.r || {}).hz || '').trim()) r.hz = d.r.hz.trim(); if (Object.keys(r).length) o.r = r;
   if ((d.w || '').trim()) o.w = d.w.trim();
-  const am = {}, A0 = amo({}), dk = amo(d); (d.t === 'ill' ? AMK.ill : AMK.five).forEach(k => { if (dk[k] !== A0[k]) am[k] = dk[k]; }); if (Object.keys(am).length) o.am = am;
+  const am = {}, A0 = amo({}), dk = amo(d); (isIll(d.t) ? AMK.ill : AMK.five).forEach(k => { if (dk[k] !== A0[k]) am[k] = dk[k]; }); if (Object.keys(am).length) o.am = am;
   const g = ag(d), gd = {}; Object.keys(AG).forEach(k => { if (g[k] !== AG[k]) gd[k] = g[k]; }); if (Object.keys(gd).length) o.ag = gd;
   return o;
 }
@@ -316,5 +318,5 @@ function norm(d) {
   return d;
 }
 
-return {TYPES, FIXED, fixed, AM, AMK, LIM, amo, fm, nw, AG, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
+return {TYPES, FIXED, fixed, isIll, AM, AMK, LIM, amo, fm, nw, AG, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
 })();

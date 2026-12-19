@@ -238,13 +238,15 @@ const TYPES = {
   ren: {label:'만기재가입', prod:'실손의료비보험(만기재가입)2605', sign:'phone'},
   cvt: {label:'전환용', prod:'실손의료비보험(계약전환용)2605', sign:'phone'},
   rep: {label:'재매입', prod:'실손의료비보험(재매입용)2611', sign:'phone'},
-  ill: {label:'유병력자', prod:'간편실손의료비보험(유병력자용)2711', sign:'phone'}
+  ill: {label:'유병력자 신규', prod:'간편실손의료비보험(유병력자용)2711', sign:'phone'},
+  ilr: {label:'유병력자 만기재가입', prod:'간편실손의료비보험(유병력자용)2504_만기재가입용', sign:'phone'}
 };
 const FIXED = {
   five: {pay:'월납', mt:'5년', pt:'5년', rn:'1년', rr:'5년', age:'100세'},
   ill:  {pay:'월납', mt:'3년', pt:'3년', rn:'1년', rr:'3년', age:'100세'}
 };
-const fixed = t => t === 'ill' ? FIXED.ill : FIXED.five;
+const isIll = t => t === 'ill' || t === 'ilr';
+const fixed = t => isIll(t) ? FIXED.ill : FIXED.five;
 /* 보장 금액 (만원). 제안서와 다르면 d.am 으로 바꿔 넣음 */
 const AM = {gi:5000, go:20, ji:5000, jo:20, bi:1000, bo:20, t1:350, t2:250, t3:300, mri:200, ii:5000, io:20};
 const AMK = {five:['gi','go','ji','jo'], ill:[]};
@@ -264,7 +266,7 @@ const UNITS5 = [
   ['T3','3대 비급여 (중증·비중증)']
 ];
 const UNITSI = [['Ish','상해 입원의료비'],['Ijb','질병 입원의료비'],['Osh','상해 외래의료비'],['Ojb','질병 외래의료비']];
-const units = t => t === 'ill' ? UNITSI : UNITS5;
+const units = t => isIll(t) ? UNITSI : UNITS5;
 /* 특이사항 = 직접 적은 줄 + 담보별 할증·가입불가 사유 (순서: 일반 → 가입불가 → 할증 → 부담보) */
 function spRows(d) {
   const rs = d.r || {}, s = d.s || {};
@@ -278,7 +280,7 @@ function spRows(d) {
   });
   const rank = r => ({na: 1, wna: 1, hz: 2, whz: 2, bu: 3})[r.k] || 0;
   const base = (d.sp || []).filter(r => (r.t || '').trim() && !(r.t.trim() === ILL_DEFAULT[0].t && !r.k));
-  if (d.t === 'ill') base.unshift(Object.assign({}, ILL_DEFAULT[0]));
+  if (isIll(d.t)) base.unshift(Object.assign({}, ILL_DEFAULT[0]));
   return [...base, ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 
@@ -328,10 +330,10 @@ function coverGroup(d, g, label, amt) {
 }
 function prodHTML(d) {
   const p = esc(d.pn || TYPES[d.t].prod);
-  return d.t === 'ill' ? p.replace('(유병력자용)', '<em>(유병력자용)</em>') : p;
+  return isIll(d.t) ? p.replace('(유병력자용)', '<em>(유병력자용)</em>') : p;
 }
 function cover(d) {
-  const ill = d.t === 'ill', m = Object.assign({}, fixed(d.t), d.m || {}), A = amo(d);
+  const ill = isIll(d.t), m = Object.assign({}, fixed(d.t), d.m || {}), A = amo(d);
   const meta = [esc(m.pay), `갱신 주기 ${esc(m.rn)}`, `만기 ${esc(m.mt)} / 납기 ${esc(m.pt)}`, `재가입 주기 ${esc(m.rr)}`, `최종보장연령 ${esc(m.age || '100세')}`, `상해급수 ${esc(m.gr || '')}`];
   const rows = ill
     ? coverRow('상해 입원의료비', fm(A.ii), st(d,'Ish')) + coverRow('질병 입원의료비', fm(A.ii), st(d,'Ijb')) +
@@ -435,7 +437,7 @@ function proc(d) {
 
 function deck(d) {
   d = norm(d);
-  return `<div class="wrap"><div class="deck" id="deck">${cover(d)}${d.t === 'ill' ? secI(d) : sec5(d)}${proc(d)}</div><nav class="nav"><button id="prev" aria-label="이전 카드">이전</button><div><div class="dots" id="dots"></div><div class="cnt2" id="cnt"></div></div><button id="next" aria-label="다음 카드">다음</button></nav></div>`;
+  return `<div class="wrap"><div class="deck" id="deck">${cover(d)}${isIll(d.t) ? secI(d) : sec5(d)}${proc(d)}</div><nav class="nav"><button id="prev" aria-label="이전 카드">이전</button><div><div class="dots" id="dots"></div><div class="cnt2" id="cnt"></div></div><button id="next" aria-label="다음 카드">다음</button></nav></div>`;
 }
 function initDeck(doc) {
   const $ = id => doc.getElementById(id), win = doc.defaultView;
@@ -455,7 +457,7 @@ function initDeck(doc) {
 function kakao(d, link) {
   d = norm(d);
   const m = Object.assign({}, fixed(d.t), d.m || {}), L = [], a = ag(d), A = amo(d);
-  const ill = d.t === 'ill';
+  const ill = isIll(d.t);
   L.push('[DB손해보험_실손의료비보험 가입 안내]', '', `안녕하세요! ${d.n} 고객님!`, '실손의료비보험 제안사항을 정리해 드립니다.', '');
   if ((d.w || '').trim()) L.push(d.w.trim(), '');
   L.push(`■ 상품명: ${d.pn || TYPES[d.t].prod}`, `■ 보험료: 월 ${won(d.p)}원`);
@@ -516,7 +518,7 @@ function compact(d) {
   const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => r.t.trim() === ILL_DEFAULT[0].t && !r.k ? 0 : [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
   const r = {}, sv = Object.values(o.s || {}); if (sv.includes('x') && ((d.r || {}).na || '').trim()) r.na = d.r.na.trim(); if (sv.some(v => v !== 'x') && ((d.r || {}).hz || '').trim()) r.hz = d.r.hz.trim(); if (Object.keys(r).length) o.r = r;
   if ((d.w || '').trim()) o.w = d.w.trim();
-  const am = {}, A0 = amo({}), dk = amo(d); (d.t === 'ill' ? AMK.ill : AMK.five).forEach(k => { if (dk[k] !== A0[k]) am[k] = dk[k]; }); if (Object.keys(am).length) o.am = am;
+  const am = {}, A0 = amo({}), dk = amo(d); (isIll(d.t) ? AMK.ill : AMK.five).forEach(k => { if (dk[k] !== A0[k]) am[k] = dk[k]; }); if (Object.keys(am).length) o.am = am;
   const g = ag(d), gd = {}; Object.keys(AG).forEach(k => { if (g[k] !== AG[k]) gd[k] = g[k]; }); if (Object.keys(gd).length) o.ag = gd;
   return o;
 }
@@ -544,7 +546,7 @@ function norm(d) {
   return d;
 }
 
-return {TYPES, FIXED, fixed, AM, AMK, LIM, amo, fm, nw, AG, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
+return {TYPES, FIXED, fixed, isIll, AM, AMK, LIM, amo, fm, nw, AG, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
 })();
 
 {
@@ -578,18 +580,18 @@ function paint() {
   const F = SS.fixed(S.t);
   if (!S.m.gr) S.m.gr = '1급';
   $('meta').innerHTML = `<div class="fix">${S.t ? '' : '<b>상품 종류를 고르면 맞게 바뀌어요</b>'}<span>${F.pay}</span><span>갱신 주기 ${F.rn}</span><span>만기 ${F.mt} / 납기 ${F.pt}</span><span>재가입 주기 ${F.rr}</span><span>최종보장연령 ${F.age}</span></div><div class="r2"><div><label class="f" for="m_gr">상해급수</label><select id="m_gr" data-m="gr">${['1급', '2급', '3급', ...(['1급', '2급', '3급'].includes(S.m.gr) ? [] : [S.m.gr])].map(v => `<option value="${SS.esc(v)}"${S.m.gr === v ? ' selected' : ''}>${SS.esc(v)}</option>`).join('')}</select></div><div><label class="f" for="m_am">가입 금액</label><select id="m_am"><option value="5000">5천만원</option><option value="3000">3천만원</option><option value="1000">1천만원</option></select></div></div><p class="uhint" id="amn" style="margin:6px 0 0"></p>`;
-  $('sec4').hidden = S.t === 'ill';
+  $('sec4').hidden = SS.isIll(S.t);
   { let n = 0; document.querySelectorAll('main section.box:not([hidden]) > h2 > i').forEach(i => { i.textContent = ++n; }); }
   CK = false; paintUnits(); paintAm(); paintSp(); update();
 }
 function hgOf() { const v = SS.units(S.t).map(([k]) => S.s[k]).find(v => v && v !== 'x'); const n = parseInt(v, 10); return n >= 1 && n <= 13 ? n : (S.hg || 1); }
 function paintUnits() {
   const modeOf = k => { const v = S.s[k] || ''; return v === 'x' ? 'x' : v ? 'h' : 'n'; };
-  const cell = (k, l, cls) => { const m = modeOf(k); return `<div class="uc ${m}${cls ? ' ' + cls : ''}" data-u="${k}"><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${m==='n'?' selected':''}>가입</option>${S.t === 'ill' ? '' : `<option value="h"${m==='h'?' selected':''}>할증</option>`}<option value="x"${m==='x'?' selected':''}>가입불가</option></select></div>`; };
-  const grp = S.t === 'ill' ? [['입원', 'I'], ['외래', 'O']] : [['급여', 'G'], ['중증 비급여', 'J'], ['비중증 비급여', 'B']];
-  $('units').innerHTML = (S.t === 'ill' ? '<p class="uhint">기본은 전부 가입이에요. 가입불가인 담보만 바꾸세요. 유병력자는 할증과 부담보가 없어요.</p>' : '<p class="uhint">기본은 전부 가입이에요. 할증이나 가입불가인 담보만 바꾸세요.</p>') + '<div class="uh"><span></span><span>상해</span><span>질병</span></div>'
+  const cell = (k, l, cls) => { const m = modeOf(k); return `<div class="uc ${m}${cls ? ' ' + cls : ''}" data-u="${k}"><select data-us="${k}" aria-label="${l} 인수 결과"><option value="n"${m==='n'?' selected':''}>가입</option>${SS.isIll(S.t) ? '' : `<option value="h"${m==='h'?' selected':''}>할증</option>`}<option value="x"${m==='x'?' selected':''}>가입불가</option></select></div>`; };
+  const grp = SS.isIll(S.t) ? [['입원', 'I'], ['외래', 'O']] : [['급여', 'G'], ['중증 비급여', 'J'], ['비중증 비급여', 'B']];
+  $('units').innerHTML = (SS.isIll(S.t) ? '<p class="uhint">기본은 전부 가입이에요. 가입불가인 담보만 바꾸세요. 유병력자는 할증과 부담보가 없어요.</p>' : '<p class="uhint">기본은 전부 가입이에요. 할증이나 가입불가인 담보만 바꾸세요.</p>') + '<div class="uh"><span></span><span>상해</span><span>질병</span></div>'
     + grp.map(([n, g]) => `<div class="ug"><span class="gn">${n}</span>${cell(g + 'sh', n + ' 상해')}${cell(g + 'jb', n + ' 질병')}</div>`).join('')
-    + (S.t === 'ill' ? '' : `<div class="ug"><span class="gn">3대 비급여<small>상해·질병 같이</small></span>${cell('T3', '3대 비급여', 'one')}</div>`);
+    + (SS.isIll(S.t) ? '' : `<div class="ug"><span class="gn">3대 비급여<small>상해·질병 같이</small></span>${cell('T3', '3대 비급여', 'one')}</div>`);
   const vs = SS.units(S.t).map(([k]) => S.s[k]).filter(Boolean), r = S.r || {};
   const hg = hgOf();
   const gsel = `<label class="f">할증 등급 <small class="sm">눌러서 고르세요 · 할증 담보 전체에 똑같이</small></label><div class="hgc">${Array.from({length: 13}, (_, i) => `<button type="button" data-hg="${i + 1}" aria-pressed="${hg === i + 1}">${i + 1}</button>`).join('')}</div>`;
@@ -600,19 +602,19 @@ const curLim = () => (S.am && S.am.gi) || 5000;
 function paintAm() {
   const sel = $('m_am'), note = $('amn'); if (!sel) return;
   if (!S.t) { sel.disabled = true; sel.value = '5000'; note.textContent = '상품 종류를 먼저 고르세요.'; return; }
-  if (S.t === 'ill') { sel.disabled = true; sel.value = '5000'; note.textContent = '유병력자는 입원 5,000만원 / 외래 20만원으로 정해져 있어요.'; return; }
+  if (SS.isIll(S.t)) { sel.disabled = true; sel.value = '5000'; note.textContent = '유병력자는 입원 5,000만원 / 외래 20만원으로 정해져 있어요.'; return; }
   const cl = curLim(); sel.disabled = false; sel.value = String(cl);
   note.innerHTML = `통원은 자동: <b>${SS.LIM[cl]}만원</b> · 비중증 비급여(1,000만원 / 20만원), 3대 비급여, MRI는 정해진 금액이에요.`;
   sel.classList.toggle('chg', cl !== 5000);
 }
 function amDiffs() {
-  if (S.t === 'ill' || !S.t) return [];
+  if (SS.isIll(S.t) || !S.t) return [];
   const cl = curLim(); return cl === 5000 ? [] : [`급여·중증 비급여 입원 5,000→${SS.nw(cl)}만원, 통원 20→${SS.LIM[cl]}만원`];
 }
 function paintCk() {
   const d = amDiffs();
   const bu = buRows(), xs = SS.units(S.t).filter(([k]) => S.s[k] === 'x').length, hs = SS.units(S.t).filter(([k]) => S.s[k] && S.s[k] !== 'x').length;
-  const bl = (!S.t || S.t === 'ill') ? '' : (xs + hs + bu.length ? `<p class="df" style="background:var(--gs);border-color:var(--g);color:var(--ink)">가입불가 ${xs} · 할증 ${hs} · 부담보 ${bu.length}${bu.length ? '<br>' + bu.map(r => SS.esc(r.t.trim())).join('<br>') : ''}</p>` : '') + (bu.length ? '' : '<p class="df">⚠ 부담보 없음으로 나가요. 제안서에 부담보가 있는지 확인하세요.</p>');
+  const bl = (!S.t || SS.isIll(S.t)) ? '' : (xs + hs + bu.length ? `<p class="df" style="background:var(--gs);border-color:var(--g);color:var(--ink)">가입불가 ${xs} · 할증 ${hs} · 부담보 ${bu.length}${bu.length ? '<br>' + bu.map(r => SS.esc(r.t.trim())).join('<br>') : ''}</p>` : '') + (bu.length ? '' : '<p class="df">⚠ 부담보 없음으로 나가요. 제안서에 부담보가 있는지 확인하세요.</p>');
   $('ckl').innerHTML = bl + (d.length ? `<p class="df">⚠ 기본 금액에서 바꾼 것 ${d.length}개<br>${d.join(' · ')}<br><b>고객 링크는 새 버전이에요. 고객용 페이지가 업데이트돼 있어야 열려요.</b></p>` : '<p class="same">금액은 기본값 그대로예요. 제안서 금액과 같은지 꼭 보세요.</p>');
   $('ck').checked = CK;
 }
