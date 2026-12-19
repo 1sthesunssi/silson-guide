@@ -124,7 +124,8 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 function paint() {
   $('n').value = S.n; $('w').value = S.w || ''; $('pn').value = S.pn; $('p').value = S.p ? Number(S.p).toLocaleString('ko-KR') : '';
   $('t').innerHTML = Object.entries(SS.TYPES).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.t === k}">${v.label}</button>`).join('');
-  $('sg').innerHTML = Object.entries(SS.SIGNS).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.sg === k}">${v}</button>`).join('');
+  if (S.t === 'grp') { S.sg = 'web'; $('sg').innerHTML = '<p class="hint" style="margin:0;font-size:15px;color:var(--ink)"><b>홈페이지 서명</b>으로 진행돼요. 개인단체연계형은 홈페이지 서명만 가능해요.</p>'; }
+  else { if (S.sg === 'web') S.sg = 'phone'; $('sg').innerHTML = [['phone','스마트폰'],['paper','종이서명 (대면)']].map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.sg === k}">${v}</button>`).join(''); }
   const M = S.t === 'ill' ? METAI : META5;
   $('meta').innerHTML = M.map(([k, l, def]) => `<div><label class="f" for="m_${k}">${l}</label><input id="m_${k}" data-m="${k}" value="${SS.esc(S.m[k] ?? def)}"></div>`).join('');
   M.forEach(([k, , def]) => { if (S.m[k] == null) S.m[k] = def; });
@@ -166,7 +167,7 @@ function preview() {
 function setType(t) {
   if (S.t === t) return;
   S.t = t; S.pn = SS.TYPES[t].prod; S.s = {}; S.m = {};
-  if (!S.sgSet) S.sg = SS.TYPES[t].sign;
+  if (t === 'grp') S.sg = 'web'; else if (S.sg === 'web' || !S.sgSet) S.sg = 'phone';
   if (t === 'ill' && !S.sp.some(r => (r.t || '').trim())) S.sp = SS.ILL_DEFAULT.map(r => Object.assign({}, r));
   if (t !== 'ill' && S.sp.length === SS.ILL_DEFAULT.length && S.sp.every((r, i) => r.t === SS.ILL_DEFAULT[i].t)) S.sp = [];
   paint();
