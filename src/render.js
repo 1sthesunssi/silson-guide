@@ -53,7 +53,6 @@ function spRows(d) {
   if (d.t === 'ill' && (rs.il || '').trim()) auto.push({k: 'wil', t: rs.il.trim()});
   const rank = r => ({na: 1, wna: 1, hz: 2, whz: 2, bu: 3})[r.k] || 0;
   const base = (d.sp || []).filter(r => (r.t || '').trim() && !(r.t.trim() === ILL_DEFAULT[0].t && !r.k) && !(isIll(d.t) && r.k === 'bu'));
-  if (d.t === 'ill') base.unshift(Object.assign({}, ILL_DEFAULT[0]));
   return [...base, ...auto].map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
 }
 
@@ -62,7 +61,7 @@ const LABELS = {
   '':      {t:'',        c:'sp'},
   hz:      {t:'할증',     c:'hz'},
   whz:     {t:'할증 사유', c:'hz'},
-  wil:     {t:'유병력자 가입 사유', c:'na'},
+  wil:     {t:'',        c:'sp'},
   wna:     {t:'가입불가 사유', c:'na'},
   na:      {t:'가입불가', c:'na'},
   bu:      {t:'부담보',   c:''},
@@ -91,7 +90,7 @@ function specials(d) {
   if (!rows.length) return '';
   return `<div class="spc"><b>가입 조건 (심사 결과)</b>${rows.map(r => {
     const L = LABELS[r.k] || LABELS[''];
-    return `<p class="sl sl-b sl-f"><span class="bd ${L.c}">${L.t}</span><span>${nl(r.t)}</span></p>`;
+    return `<p class="sl sl-b sl-f${L.t ? '' : ' sl-n'}">${L.t ? `<span class="bd ${L.c}">${L.t}</span>` : ''}<span>${nl(r.t)}</span></p>`;
   }).join('')}</div>`;
 }
 function coverRow(name, amt, o, em) {

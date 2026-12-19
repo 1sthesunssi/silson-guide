@@ -399,3 +399,5 @@ header.cover h1 small{font-size:16px}
 /* 면책 문구 줄간 줄임 */
 .warn{padding:9px 12px;margin-top:10px;font-size:14px;line-height:1.38}.savehint{line-height:1.36!important;font-size:12.5px;margin-top:8px!important}
 .savehint b{color:var(--ink);font-weight:800}
+
+.spc .sl-f.sl-n{padding-left:0;font-size:15px;line-height:1.4}
