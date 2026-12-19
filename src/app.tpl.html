@@ -15,6 +15,7 @@ header{background:var(--g);color:#fff}
 header .in{max-width:1240px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
 header p{margin:2px 0 0;font-size:14px;opacity:.9}
+.hb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.cfg{border:2px solid var(--g)}.ro{background:var(--bg,#f4f5f7);color:#555}#cprod{display:grid;gap:8px}#cprod label{font-size:13px;color:var(--sub);font-weight:700}
 .reset{background:#fff;color:var(--g);border:0;border-radius:12px;font:700 15px Pretendard,sans-serif;padding:0 16px;height:44px;cursor:pointer}
 .reset.warn{background:#ffe9e9;color:#c62828}
 main{max-width:1240px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
@@ -62,13 +63,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </style>
 </head>
 <body>
-<header><div class="in"><div><h1>실손 안내 만들기</h1><p>입력하면 고객용 카드뉴스 링크와 카톡 문구가 바로 만들어져요</p></div><button class="reset" id="reset">새 고객</button></div></header>
+<header><div class="in"><div><h1>실손 안내 만들기</h1><p>입력하면 고객용 카드뉴스 링크와 카톡 문구가 바로 만들어져요</p></div><div class="hb"><button class="reset" id="cfgbtn" aria-expanded="false">⚙ 기본 설정</button><button class="reset" id="reset">새 고객</button></div></div></header>
 <main>
 <div class="form">
+  <section class="box cfg" id="cfg" hidden><h2>⚙ 기본 설정</h2>
+    <p class="hint" style="margin-top:0">한 번 적어 두면 이 기기에 저장돼서 모든 고객에게 똑같이 들어가요. 카드뉴스 마지막 장 문의처와 카톡 문구 담당자 줄에 나와요.</p>
+    <div class="grid"><div><label class="f" for="c_nm">설계사 이름</label><input id="c_nm" data-c="nm"></div><div><label class="f" for="c_tt">직함</label><input id="c_tt" data-c="tt" placeholder="예: PA"></div></div>
+    <label class="f" for="c_ph" style="margin-top:12px">전화번호</label><input id="c_ph" data-c="ph" inputmode="tel">
+    <label class="f" style="margin-top:16px">상품명 (상품이 바뀌면 여기서 고쳐요)</label><div id="cprod"></div>
+    <p class="hint">⚠ 상품명만 바뀌어요. 새 상품에서 보장 금액이나 보상제외 문구가 달라졌다면 앱 안의 보장 문구도 고쳐야 해요.</p>
+    <div class="row"><button class="btn ghost" id="cfgdef" type="button">처음 값으로 되돌리기</button><button class="btn" id="cfgok" type="button">닫기</button></div>
+  </section>
   <section class="box"><h2><i>1</i>고객과 가입 종류</h2>
     <label class="f" for="n">고객 이름</label><input id="n" autocomplete="off" placeholder="예: 홍길동">
     <label class="f" style="margin-top:14px">가입 종류 (꼭 골라 주세요)</label><div class="seg" id="t"></div>
-    <label class="f" for="pn" style="margin-top:14px">상품명 (제안서 그대로)</label><input id="pn">
+    <label class="f" for="pn" style="margin-top:14px">상품명 (기본 설정에서 바꿔요)</label><input id="pn" readonly tabindex="-1" class="ro">
   </section>
   <section class="box"><h2><i>2</i>보험료와 납입 조건</h2>
     <label class="f" for="p">월 보험료</label><div class="won"><input id="p" inputmode="numeric" placeholder="예: 20610"><span>원</span></div>
@@ -119,12 +128,25 @@ const $ = id => document.getElementById(id);
 const KEY = 'silson-app-v1';
 const fresh = () => ({w:'', n:'', t:'', pn:'', p:'', m:{}, s:{}, sp:[], sg:'phone', sgSet:false});
 let S = fresh();
+const CKEY = 'silson-cfg-v1';
+const defCfg = () => Object.assign({}, SS.AG, {prod: Object.fromEntries(Object.entries(SS.TYPES).map(([k, v]) => [k, v.prod]))});
+let CFG = defCfg();
+try { const c = JSON.parse(localStorage.getItem(CKEY) || 'null'); if (c) CFG = Object.assign(defCfg(), c, {prod: Object.assign(defCfg().prod, c.prod || {})}); } catch (e) {}
+const prodFor = t => (CFG.prod[t] || '').trim() || (SS.TYPES[t] || {}).prod || '';
+const agent = () => ({nm: (CFG.nm || '').trim(), tt: (CFG.tt || '').trim(), ph: (CFG.ph || '').trim()});
+const data = () => Object.assign({}, S, {pn: S.t ? prodFor(S.t) : '', ag: agent()});
+function saveCfg() { try { localStorage.setItem(CKEY, JSON.stringify(CFG)); } catch (e) {} }
+function paintCfg() {
+  ['nm', 'tt', 'ph'].forEach(k => $('c_' + k).value = CFG[k] || '');
+  $('cprod').innerHTML = Object.entries(SS.TYPES).map(([k, v]) => `<div><label for="cp_${k}">${v.label}</label><input id="cp_${k}" data-cp="${k}" value="${SS.esc(CFG.prod[k] || '')}"></div>`).join('');
+}
+function showCfg(on) { $('cfg').hidden = !on; $('cfgbtn').setAttribute('aria-expanded', on); if (on) { paintCfg(); $('cfg').scrollIntoView({behavior: 'smooth', block: 'start'}); } }
 
 function load(saved) { if (saved && saved.t) S = Object.assign(fresh(), saved); paint(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 function paint() {
-  $('n').value = S.n; $('w').value = S.w || ''; $('pn').value = S.pn; $('p').value = S.p ? Number(S.p).toLocaleString('ko-KR') : '';
+  $('n').value = S.n; $('w').value = S.w || ''; $('pn').value = S.t ? prodFor(S.t) : '가입 종류를 고르면 나와요'; $('p').value = S.p ? Number(S.p).toLocaleString('ko-KR') : '';
   $('t').innerHTML = Object.entries(SS.TYPES).map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.t === k}">${v.label}</button>`).join('');
   if (S.t === 'grp') { S.sg = 'web'; $('sg').innerHTML = '<p class="hint" style="margin:0;font-size:15px;color:var(--ink)"><b>홈페이지 서명</b>으로 진행돼요. 개인단체연계형은 홈페이지 서명만 가능해요.</p>'; }
   else { $('sg').innerHTML = [['phone','스마트폰'],['web','홈페이지'],['paper','종이서명 (대면)']].map(([k, v]) => `<button type="button" data-k="${k}" aria-pressed="${S.sg === k}">${v}</button>`).join(''); }
@@ -149,28 +171,28 @@ function update() {
   save();
   clearTimeout(timer);
   timer = setTimeout(async () => {
-    const miss = [!S.n.trim() && '고객 이름', !SS.TYPES[S.t] && '가입 종류', !(Number(S.p) > 0) && '월 보험료'].filter(Boolean);
+    const g = agent(), miss = [!S.n.trim() && '고객 이름', !SS.TYPES[S.t] && '가입 종류', !(Number(S.p) > 0) && '월 보험료', !g.nm && '설계사 이름(기본 설정)', !g.ph && '전화번호(기본 설정)'].filter(Boolean);
     $('need').textContent = miss.length ? '⚠ ' + miss.join(', ') + '이(가) 비어 있어요. 다 넣기 전에는 링크와 카톡 문구가 만들어지지 않아요.' : '';
     if (!miss.length) {
-      code = await SS.encode(S); link = VIEWER + '#' + code;
+      code = await SS.encode(data()); link = VIEWER + '#' + code;
       $('link').textContent = link;
     } else { link = ''; $('link').textContent = '이름과 보험료를 넣으면 링크가 만들어져요.'; }
     $('cplink').disabled = !link; $('open').classList.toggle('off', !link); $('open').href = link || '#';
     $('cpk').disabled = !link;
-    $('ktxt').value = link ? SS.kakao(S, link) : '';
+    $('ktxt').value = link ? SS.kakao(data(), link) : '';
     $('ktxt').placeholder = miss.length ? '고객 이름, 가입 종류, 보험료를 모두 넣으면 여기에 카톡 문구가 나와요.' : '';
     $('pvlock').hidden = !miss.length;
     clearTimeout(pvTimer); pvTimer = setTimeout(preview, 250);
   }, 200);
 }
 function preview() {
-  const d = Object.assign({}, S, {n: S.n || '고객', p: S.p || '0'});
+  const d = Object.assign(data(), {n: S.n || '고객', p: S.p || '0'});
   $('pv').srcdoc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><style>' + CARDS_CSS + '</style></head><body>' + SS.deck(d) + '<scr' + 'ipt>(' + SS.initDeck.toString() + ')(document)</scr' + 'ipt></body></html>';
 }
 
 function setType(t) {
   if (S.t === t) return;
-  S.t = t; S.pn = SS.TYPES[t].prod; S.s = {}; S.m = {gr: S.m.gr || '1급'};
+  S.t = t; S.pn = prodFor(t); S.s = {}; S.m = {gr: S.m.gr || '1급'};
   if (t === 'grp') S.sg = 'web'; else if (!S.sgSet) S.sg = 'phone';
   if (t === 'ill' && !S.sp.some(r => (r.t || '').trim())) S.sp = SS.ILL_DEFAULT.map(r => Object.assign({}, r));
   if (t !== 'ill' && S.sp.length === SS.ILL_DEFAULT.length && S.sp.every((r, i) => r.t === SS.ILL_DEFAULT[i].t)) S.sp = [];
@@ -183,11 +205,19 @@ document.addEventListener('click', e => {
   else if (b.closest('#sg')) { S.sg = b.dataset.k; S.sgSet = true; paint(); }
   else if (b.dataset.sd != null) { S.sp.splice(+b.dataset.sd, 1); paintSp(); update(); }
 });
+$('cfgbtn').addEventListener('click', () => showCfg($('cfg').hidden));
+$('cfgok').addEventListener('click', () => showCfg(false));
+let defArm = 0;
+$('cfgdef').addEventListener('click', () => {
+  if (!defArm) { defArm = 1; $('cfgdef').textContent = '한 번 더 누르면 되돌려요'; setTimeout(() => { defArm = 0; $('cfgdef').textContent = '처음 값으로 되돌리기'; }, 3000); return; }
+  defArm = 0; $('cfgdef').textContent = '처음 값으로 되돌리기'; CFG = defCfg(); saveCfg(); paintCfg(); paint();
+});
 $('addsp').addEventListener('click', () => { S.sp.push({k: '', t: ''}); paintSp(); const t = document.querySelector(`[data-st="${S.sp.length - 1}"]`); t && t.focus(); });
 document.addEventListener('input', e => {
   const el = e.target, ds = el.dataset;
   if (el.id === 'n') S.n = el.value;
-  else if (el.id === 'pn') S.pn = el.value;
+  else if (ds.c) { CFG[ds.c] = el.value; saveCfg(); }
+  else if (ds.cp) { CFG.prod[ds.cp] = el.value; saveCfg(); if (S.t === ds.cp) $('pn').value = prodFor(S.t); }
   else if (el.id === 'w') S.w = el.value;
   else if (el.id === 'p') { const v = el.value.replace(/[^\d]/g, ''); S.p = v; const pos = el.value.length; el.value = v ? Number(v).toLocaleString('ko-KR') : ''; }
   else if (ds.m) S.m[ds.m] = el.value;

@@ -15,6 +15,8 @@ const FIXED = {
   ill:  {pay:'월납', mt:'3년', pt:'3년', rn:'1년', rr:'3년', age:'100세'}
 };
 const fixed = t => t === 'ill' ? FIXED.ill : FIXED.five;
+const AG = {nm:'김희정', tt:'PA', ph:'010-7457-3252'};
+const ag = d => Object.assign({}, AG, d.ag || {});
 const SIGNS = {phone:'스마트폰', web:'홈페이지', paper:'종이서명'};
 
 /* 담보 단위 (인수 결과를 담보별로 고름) */
@@ -74,7 +76,7 @@ function prodHTML(d) {
   return d.t === 'ill' ? p.replace('(유병력자용)', '<em>(유병력자용)</em>') : p;
 }
 function cover(d) {
-  const ill = d.t === 'ill', m = d.m || {};
+  const ill = d.t === 'ill', m = Object.assign({}, fixed(d.t), d.m || {});
   const meta = [esc(m.pay || '월납'), `만기 ${esc(m.mt || '5년')} / 납기 ${esc(m.pt || '5년')}`, `갱신 ${esc(m.rn || '1년')}`, `최종보장연령 ${esc(m.age || '100세')}`, `상해급수 ${esc(m.gr || '')}`];
   const rows = ill
     ? coverRow('상해 입원의료비', '5,000만원', st(d,'Ish')) + coverRow('질병 입원의료비', '5,000만원', st(d,'Ijb')) +
@@ -146,7 +148,7 @@ const CMP = `<table class="cmp"><thead><tr><th>구분</th><th>4세대</th><th cl
 
 /* ---------- 유병력자 보장 장 ---------- */
 function secI(d) {
-  const out = [], m = d.m || {};
+  const out = [], m = Object.assign({}, fixed(d.t), d.m || {});
   const it = (k, nm, amt, ded) => { const o = st(d, k); return o.x ? '' : `<div class="it ${k.slice(1)}"><div class="nm">${nm}${tg(o)}</div><div class="amt">${amt}</div><div class="ded">${ded}</div></div>`; };
   const wh = (a, b) => st(d,a).x ? '질병' : st(d,b).x ? '상해' : '상해·질병';
   let n = 0;
@@ -173,7 +175,7 @@ function proc(d) {
   else mid = li(2, '전자서명 준비', d.sg === 'web' ? '설계사가 DB손해보험 홈페이지로 전자서명을 준비해 보내 드려요.' : '설계사가 고객님 스마트폰으로 전자서명을 보내 드려요.') +
     li(3, '전자서명', '받으신 안내에 따라 전자서명을 해 주세요.') +
     li(4, '보험료 출금 · 계약 확정', '전자서명이 끝나면 보험료가 출금되고 계약이 확정돼요.');
-  return slide('보험 가입 절차', '보험가입 절차 안내', `<ol class="proc">${one}${mid}${hc}</ol><div class="one qa"><b>DB손해보험 김희정 PA</b><a href="tel:01074573252">010-7457-3252</a></div><p class="savehint" style="margin:12px 0 0">※ 본 문서는 제안서이므로 실제 보장 여부와 구체적인 보장 내용은 문의해 주십시오.</p>`);
+  return slide('보험 가입 절차', '보험가입 절차 안내', `<ol class="proc">${one}${mid}${hc}</ol><div class="one qa"><b>DB손해보험 ${esc(ag(d).nm)} ${esc(ag(d).tt)}</b><a href="tel:${ag(d).ph.replace(/[^\d+]/g, '')}">${esc(ag(d).ph)}</a></div><p class="savehint" style="margin:12px 0 0">※ 본 문서는 제안서이므로 실제 보장 여부와 구체적인 보장 내용은 문의해 주십시오.</p>`);
 }
 
 function deck(d) {
@@ -197,13 +199,13 @@ function initDeck(doc) {
 /* ---------- 카톡 문구 ---------- */
 function kakao(d, link) {
   d = norm(d);
-  const m = d.m || {}, L = [];
+  const m = Object.assign({}, fixed(d.t), d.m || {}), L = [], a = ag(d);
   const ill = d.t === 'ill';
   L.push('[DB손해보험_실손의료비보험 가입 안내]', '', `안녕하세요! ${d.n} 고객님!`, '실손의료비보험 제안사항을 정리해 드립니다.', '');
   if ((d.w || '').trim()) L.push(d.w.trim(), '');
   L.push(`■ 상품명: ${d.pn || TYPES[d.t].prod}`, `■ 보험료: 월 ${won(d.p)}원`);
   L.push(`■ ${m.pay || '월납'} / 만기 ${m.mt || '5년'} / 납기 ${m.pt || '5년'} / 갱신 ${m.rn || '1년'} / 최종보장연령 ${m.age || '100세'}`);
-  L.push('■ 담당자: DB손해보험 김희정  010-7457-3252');
+  L.push(`■ 담당자: DB손해보험 ${a.nm}  ${a.ph}`);
   if (d.t === 'grp') L.push('※ 단체연계형 실손을 가입하기 위해서는 퇴직예정원 또는 경력증명서를 제출해 주셔야 합니다.');
   const sp = (d.sp || []).filter(r => (r.t || '').trim());
   if (sp.length) { L.push('', '■ 제안 특이사항'); sp.forEach(r => { const t = (LABELS[r.k] || {}).t; L.push('- ' + (t ? `[${t}] ` : '') + r.t.trim().replace(/\n+/g, ' ')); }); }
@@ -256,6 +258,7 @@ function compact(d) {
   const s = {}; units(d.t).forEach(([k]) => { if ((d.s || {})[k]) s[k] = d.s[k]; }); if (Object.keys(s).length) o.s = s;
   const sp = (d.sp || []).filter(r => (r.t || '').trim()).map(r => [r.k || '', r.t.trim()]); if (sp.length) o.sp = sp;
   if ((d.w || '').trim()) o.w = d.w.trim();
+  const g = ag(d), gd = {}; Object.keys(AG).forEach(k => { if (g[k] !== AG[k]) gd[k] = g[k]; }); if (Object.keys(gd).length) o.ag = gd;
   return o;
 }
 async function encode(d) {
@@ -276,10 +279,11 @@ function norm(d) {
   if (!TYPES[d.t]) d.t = 'gen';
   d.m = Object.assign({}, fixed(d.t), {gr: ((d.m || {}).gr || '').trim() || '1급'});
   if (Array.isArray(d.sp) && d.sp.length && Array.isArray(d.sp[0])) d.sp = d.sp.map(([k, t]) => ({k, t}));
+  d.ag = ag(d);
   d.sg = SIGNS[d.sg] ? d.sg : TYPES[d.t].sign;
   if (d.t === 'grp') d.sg = 'web';
   return d;
 }
 
-return {TYPES, FIXED, fixed, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
+return {TYPES, FIXED, fixed, AG, SIGNS, UNITS5, UNITSI, units, LABELS, PICK, ILL_DEFAULT, deck, initDeck, kakao, encode, decode, esc};
 })();
