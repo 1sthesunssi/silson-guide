@@ -10,140 +10,142 @@
 <meta property="og:site_name" content="DB손해보험">
 <meta property="og:url" content="https://1sthesunssi.github.io/silson-guide/auto-guide/">
 <meta property="og:title" content="DB손해보험 자동차보험 가입제안서">
-<meta property="og:description" content="DB손해보험 담당 설계사가 보내 드린 자동차보험 가입 제안서입니다. 카드뉴스 6장으로 보험료와 보장을 확인해 보세요.">
+<meta property="og:description" content="DB손해보험 담당 설계사가 보내 드린 자동차보험 가입 제안서입니다. 카드뉴스 4장으로 보험료와 보장을 확인해 보세요.">
 <meta property="og:image" content="https://1sthesunssi.github.io/silson-guide/auto-guide/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
-/* 자동차보험 카드뉴스 — 고객용 6장 덱 (뷰어·미니앱 미리보기 공용) */
+/* 자동차보험 카드뉴스 — 고객용 4장 덱 (뷰어·미니앱 미리보기 공용, 콤팩트) */
 :root{
   color-scheme:light;
   --bg:#F4F6F8; --card:#FFFFFF; --ink:#111827; --sub:#6B7280; --line:#E5E8EC;
   --g:#00854A; --g2:#16A34A; --gs:#F0FBF4; --gl:#BBF7D0; --gt:#0B6B3D;
   --red:#E5484D; --rs:#FEF4F4; --rl:#F8CFCF; --rt:#C22B31;
   --bar:#ECEFF3;
-  --sh:0 1px 2px rgba(16,24,40,.04), 0 6px 18px rgba(16,24,40,.06);
+  --sh:0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.05);
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:#E9EDF1;color:var(--ink);font:700 16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+body{background:#E9EDF1;color:var(--ink);font:700 15px/1.45 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 
 .deck{position:relative;height:100%;width:100%;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(16,24,40,.04)}
 .track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain}
 .track::-webkit-scrollbar{display:none}
-.cd{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:14px 14px 18px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cd{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .cd::-webkit-scrollbar{display:none}
 
-/* 상단 확정 보험료 바 */
-.fbar{position:sticky;top:0;z-index:5;margin:-14px -14px 0;padding:13px 18px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:var(--bar);border-bottom:1px solid #DDE2E8}
-.fbar span{font-size:15px;font-weight:700;color:#374151;white-space:nowrap}
-.fbar b{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
-.fbar b small{font-size:15px;font-weight:800;margin-left:1px}
+/* 2~4장 상단 고정 요약 바: 차량번호 + 실 납입 보험료 */
+.fbar{position:sticky;top:0;z-index:5;margin:-10px -12px 0;padding:8px 12px;display:flex;align-items:center;gap:7px;background:var(--bar);border-bottom:1px solid #DDE2E8}
+.fbar-no{flex:none;background:#fff;border:2px solid #111827;border-radius:6px;padding:0 6px;font-size:13.5px;font-weight:800;line-height:1.5;letter-spacing:.02em;color:#111827;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fbar-lb{flex:none;font-size:12.5px;font-weight:700;line-height:1.3;color:#374151;white-space:nowrap}
+.fbar-amt{margin-left:auto;flex:none;font-size:21px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.fbar-amt small{font-size:13px;font-weight:800;margin-left:1px}
 
 /* 공통 카드 */
-.c{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px}
-.hd2{margin:4px 2px 0}
-.hd2 h2{margin:0;font-size:21px;line-height:1.3;font-weight:800;letter-spacing:-.02em}
-.hd2 p{margin:3px 0 0;font-size:14.5px;color:var(--sub);font-weight:700}
-.st{margin:0 0 10px;font-size:15px;font-weight:800;color:#374151}
+.c{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:11px 13px}
+.hd2{margin:1px 2px 0}
+.hd2 h2{margin:0;font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.02em}
+.hd2 p{margin:1px 0 0;font-size:13px;line-height:1.35;color:var(--sub);font-weight:700}
+.st{margin:0 0 6px;font-size:13px;line-height:1.35;font-weight:800;color:#374151}
+.st small{font-size:11.5px;font-weight:700;color:var(--sub);margin-left:3px}
+.strow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.strow .st{margin:0}
+.strow.mt{margin-top:10px}
+.stsub{font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
-/* 콜아웃 (확인·추천·주의) */
-.co{display:flex;align-items:flex-start;gap:8px;margin-top:12px;padding:11px 12px;border-radius:12px;font-size:14.5px;line-height:1.5;background:var(--gs);border:1px solid var(--gl);color:#1F3D2C}
-.co p{margin:0;text-align:left}
-.co b{font-weight:800;color:var(--gt)}
-.co .ci{flex:none;width:20px;height:20px;margin-top:1px}
-.co.tip,.co.warn{background:var(--rs);border-color:var(--rl);color:#4A2224}
-.co.tip b,.co.warn b{color:var(--rt)}
-.badge-r{flex:none;display:inline-block;margin-top:1px;padding:2px 8px;border-radius:7px;background:var(--red);color:#fff;font-size:12.5px;font-weight:800;line-height:1.5;white-space:nowrap}
-.co.plain{margin-top:0}
+/* 주의 한 줄 */
+.warnline{display:flex;align-items:flex-start;gap:7px;margin-top:8px;padding:7px 9px;border-radius:10px;font-size:13px;line-height:1.42;background:var(--rs);border:1px solid var(--rl);color:#4A2224}
+.warnline p{margin:0;text-align:left}
+.warnline b{font-weight:800;color:var(--rt)}
+.badge-r{flex:none;display:inline-block;margin-top:1px;padding:0 6px;border-radius:6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:1.6;white-space:nowrap}
 
-/* 1장 표지 */
-.cd1{padding-top:16px}
-.cv-top{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 0}
-.brand{font-size:18px;font-weight:800;color:var(--g);letter-spacing:-.02em}
-.brandsub{font-size:13px;font-weight:700;color:var(--sub)}
-.hero{padding:20px 18px 18px;border-radius:20px}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--gs);color:var(--g);font-size:13px;font-weight:800;border:1px solid var(--gl)}
-.to{margin-top:12px;font-size:28px;font-weight:800;line-height:1.25;letter-spacing:-.03em}
-.to small{font-size:20px;font-weight:700;color:#4B5563;margin-left:2px}
-.prod{margin-top:4px;font-size:19px;font-weight:800;color:var(--g);letter-spacing:-.02em;line-height:1.35}
-.carline{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg)}
-.carname{font-size:17px;font-weight:800}
-.carno{margin-top:2px;font-size:14px;color:var(--sub)}
-.rows{margin:14px 0 0;display:grid;gap:8px}
-.rows div{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;font-size:15px}
+/* 1장 표지 · 핵심 요약 */
+.cd1{padding-top:12px}
+.cv-top{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+.brand{font-size:16.5px;font-weight:800;color:var(--g);letter-spacing:-.02em}
+.brandsub{font-size:12.5px;font-weight:700;color:var(--sub)}
+.hero{padding:15px 15px 14px;border-radius:18px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--gs);color:var(--g);font-size:12px;font-weight:800;line-height:1.5;border:1px solid var(--gl)}
+.to{margin-top:9px;font-size:25px;font-weight:800;line-height:1.2;letter-spacing:-.03em}
+.to small{font-size:18px;font-weight:700;color:#4B5563;margin-left:2px}
+.prod{margin-top:2px;font-size:17px;font-weight:800;color:var(--g);letter-spacing:-.02em;line-height:1.3}
+.carline{margin-top:11px;padding:11px 12px 12px;border-radius:13px;background:var(--bg)}
+.plate{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:#fff;border:2.5px solid #111827;border-radius:10px;padding:3px 12px 4px 5px;box-shadow:0 2px 0 rgba(17,24,39,.14)}
+.plate-lb{flex:none;background:#111827;color:#fff;border-radius:6px;padding:1px 6px;font-size:11.5px;font-weight:800;line-height:1.5;letter-spacing:0}
+.plate-no{font-size:27px;font-weight:800;line-height:1.2;letter-spacing:.02em;color:#111827;white-space:nowrap;font-variant-numeric:tabular-nums}
+.carname{margin-top:8px;font-size:16px;font-weight:800;line-height:1.3}
+.carspec{margin-top:1px;font-size:13px;color:var(--sub);font-weight:700;line-height:1.35}
+.rows{margin:11px 0 0;display:grid;gap:4px}
+.rows div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;font-size:13.5px;line-height:1.45}
 .rows dt{color:var(--sub);font-weight:700}
 .rows dd{margin:0;font-weight:700}
-.paybox{background:var(--g2);color:#fff;border-radius:18px;padding:18px 18px 16px;box-shadow:0 8px 20px rgba(22,163,74,.25)}
-.paybox .pl{font-size:15px;font-weight:700;opacity:.92}
-.paybox .pa{font-size:38px;font-weight:800;line-height:1.15;letter-spacing:-.03em}
-.paybox .pa small{font-size:20px;margin-left:2px}
-.paybox .ps{margin-top:6px;font-size:13.5px;font-weight:700;opacity:.9}
-.who{text-align:center;font-size:14px;color:var(--sub);padding:2px 4px;margin-top:auto}
+.paybox{background:var(--g2);color:#fff;border-radius:16px;padding:13px 15px 12px;box-shadow:0 6px 16px rgba(22,163,74,.24)}
+.paybox .pl{font-size:13.5px;font-weight:700;line-height:1.4;opacity:.94}
+.paybox .pa{font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.03em}
+.paybox .pa small{font-size:18px;margin-left:2px}
+.paybox .ps{margin-top:4px;font-size:13px;font-weight:700;line-height:1.4;opacity:.92}
+.who{text-align:center;font-size:13px;color:var(--sub);padding:0 4px;margin-top:auto}
 .who b{color:var(--ink);font-weight:800}
 
-/* 2장 보험료 */
-.calc{display:grid;gap:2px}
-.cr{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 2px;font-size:16px;border-bottom:1px dashed var(--line)}
-.cr:last-child{border-bottom:0}
-.cr span{color:#374151}
-.cr b{font-weight:800;font-size:18px;white-space:nowrap}
-.cr.minus b{color:var(--rt)}
-.cr.total{padding-top:12px}
-.cr.total span{font-size:17px;font-weight:800;color:var(--ink)}
-.cr.total b{font-size:26px;color:var(--g);letter-spacing:-.02em}
-.kv2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.kv2 div{background:var(--bg);border-radius:12px;padding:9px 11px}
-.kv2 em{display:block;font-style:normal;font-size:12.5px;color:var(--sub);font-weight:700}
-.kv2 b{display:block;font-size:15px;font-weight:800;line-height:1.35;margin-top:1px}
-.kvr{display:grid;gap:0}
-.kvr>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+/* 2장 전체 가입 담보 · 보험료 */
+.covlist{padding:7px 13px 11px}
+.grp{margin:8px 0 1px;font-size:11.5px;line-height:1.4;font-weight:800;color:var(--sub);letter-spacing:.01em}
+.grp:first-child{margin-top:0}
+.covr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.covr-l{min-width:0}
+.covr-k{font-size:14px;font-weight:800;line-height:1.35;color:#1F2937}
+.covr-a{margin-top:1px;font-size:13px;font-weight:700;line-height:1.35;color:#374151}
+.covr-n{margin-top:1px;font-size:12px;font-weight:700;line-height:1.35;color:var(--rt)}
+.mini-pick{display:inline-block;margin-left:5px;padding:0 5px;border-radius:5px;background:var(--gs);border:1px solid var(--gl);color:var(--g);font-size:10.5px;font-weight:800;line-height:1.55;vertical-align:1.5px}
+.cf{flex:none;font-size:15px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum{margin-top:9px;display:grid;gap:1px;background:var(--gs);border:1px solid var(--gl);border-radius:11px;padding:7px 11px}
+.sum div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.4}
+.sum span{color:#1F3D2C;font-weight:700}
+.sum b{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum .minus b{color:var(--rt)}
+.sum .total{margin-top:3px;padding-top:4px;border-top:1px dashed #A7D8BA}
+.sum .total span{font-size:13px;font-weight:800}
+.sum .total b{font-size:18px;color:var(--g)}
+
+/* 3장 운전자 제한 · 면책 · 특약 */
+.drv2{display:grid}
+.drv2>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.drv2>div:first-child{padding-top:0}
+.drv2 em{flex:none;font-style:normal;font-size:13px;color:var(--sub);font-weight:700;white-space:nowrap}
+.drv2 b{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.3;text-align:right}
+.sp2{list-style:none;margin:0;padding:0;display:grid}
+.sp2 li{padding:4px 0;border-bottom:1px solid var(--line)}
+.sp2 li:last-child{border-bottom:0;padding-bottom:0}
+.sp2 b{display:block;font-size:14px;font-weight:800;line-height:1.35}
+.sp2 span{display:block;font-size:12px;font-weight:700;color:var(--sub);line-height:1.35}
+
+/* 4장 차량 상세 · 요율 · 담당자 */
+.kv2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kv2 div{background:var(--bg);border-radius:10px;padding:5px 9px}
+.kv2 em{display:block;font-style:normal;font-size:12px;line-height:1.35;color:var(--sub);font-weight:700}
+.kv2 b{display:block;font-size:14px;font-weight:800;line-height:1.35;margin-top:1px}
+.kvr{display:grid}
+.kvr>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:4px 1px;border-bottom:1px solid var(--line)}
 .kvr>div:last-child{border-bottom:0}
-.kvr em{font-style:normal;font-size:14px;color:var(--sub);font-weight:700}
-.kvr b{font-size:15.5px;font-weight:800;text-align:right}
-
-/* 3·4장 담보 */
-.cov{padding:15px 16px}
-.cov.pick{border:2px solid var(--g2);padding:14px 15px}
-.cov-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.cov-k{font-size:16px;font-weight:800;color:#374151}
-.cov-f{font-size:17px;font-weight:800;white-space:nowrap}
-.cov-a{margin-top:3px;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
-.cov.pick .cov-a{color:var(--g)}
-.fn{margin:0 2px;font-size:12.5px;line-height:1.55;color:var(--sub);font-weight:700}
-
-/* 5장 운전자 제한 */
-.drv{padding:10px 0;border-bottom:1px solid var(--line)}
-.drv:first-child{padding-top:0}
-.drv em{display:block;font-style:normal;font-size:13px;color:var(--sub)}
-.drv b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:1px}
-.drv span{display:block;font-size:14.5px;color:#374151;margin-top:2px}
-.sp{list-style:none;margin:0;padding:0;display:grid}
-.sp li{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
-.sp li:last-child{border-bottom:0;padding-bottom:2px}
-.sp .ci{flex:none;width:19px;height:19px;margin-top:2px}
-.sp b{display:block;font-size:15px;font-weight:800;line-height:1.4}
-.sp span{display:block;font-size:13.5px;color:var(--sub);line-height:1.45}
-
-/* 6장 진행·담당자 */
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.steps li{display:flex;align-items:flex-start;gap:12px}
-.steps i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--g2);color:#fff;font-style:normal;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.steps b{display:block;font-size:16px;font-weight:800}
-.steps span{display:block;font-size:14px;color:var(--sub)}
-.memo{background:#FFFBEB;border:1px solid #FDE68A;color:#4B3A0A}
-.memo .mt{font-size:13px;font-weight:800;color:#92700C;margin:0 0 4px}
-.memo p{margin:0;font-size:15px;line-height:1.55}
-.agent{text-align:center;padding:20px 16px 16px}
-.ag-org{font-size:13.5px;color:var(--sub);font-weight:700}
-.ag-nm{margin-top:6px;font-size:26px;font-weight:800;letter-spacing:-.02em}
-.ag-ph{margin-top:2px;font-size:19px;font-weight:800;color:var(--g);letter-spacing:.01em}
-.agb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-size:16.5px;font-weight:800;text-decoration:none;letter-spacing:-.01em}
+.kvr em{flex:none;font-style:normal;font-size:13px;color:var(--sub);font-weight:700;white-space:nowrap}
+.kvr b{font-size:14px;font-weight:800;line-height:1.35;text-align:right}
+.steps2{display:flex;align-items:center;gap:5px;margin-bottom:9px;font-size:12px;font-weight:800;color:#374151;white-space:nowrap}
+.steps2 span{display:flex;align-items:center;gap:4px}
+.steps2 span+span::before{content:"›";margin-right:4px;color:#9CA3AF;font-weight:800}
+.steps2 i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--g2);color:#fff;font-style:normal;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ag-top{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.ag-nm{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.ag-ph{font-size:17px;font-weight:800;color:var(--g);letter-spacing:.01em;white-space:nowrap}
+.ag-org{margin-top:1px;text-align:center;font-size:12.5px;line-height:1.35;color:var(--sub);font-weight:700}
+.agb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:11px;font-size:15px;font-weight:800;text-decoration:none;letter-spacing:-.01em}
 .btn.g{background:var(--g2);color:#fff}
 .btn.o{background:#fff;color:var(--g);border:1.5px solid var(--g2)}
 .btn:active{filter:brightness(.96)}
+.memo2{margin-top:8px;padding:7px 9px;border-radius:9px;background:#FFFBEB;border:1px solid #FDE68A;color:#4B3A0A;font-size:12.5px;line-height:1.45}
+.memo2 b{display:inline-block;margin-right:5px;font-size:11.5px;font-weight:800;color:#92700C}
+.fn{margin:0 2px;font-size:12px;line-height:1.45;color:var(--sub);font-weight:700}
 
 /* 하단 내비게이션 */
 .nav{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
@@ -190,8 +192,8 @@ const TPL = {
     {k:'대인배상Ⅰ', amt:'', fee:0, noteK:'ok', note:'교통사고로 다른 사람을 다치게 했을 때 기본으로 보상해요.', pick:false},
     {k:'대인배상Ⅱ', amt:'', fee:0, noteK:'ok', note:'다른 사람의 부상·사망·후유장해를 한도 없이 보장해요.', pick:false},
     {k:'대물배상', amt:'', fee:0, noteK:'ok', note:'다른 사람의 차량·재산 피해를 1사고당 3억 원까지 보상해요.', pick:false},
-    {k:'자동차상해', amt:'', fee:0, noteK:'tip', note:'자기신체사고 대신 자동차상해로 가입했어요. 내 몸의 사망·부상·후유장해를 1억 / 5천만 / 1억 한도로 보장해요.', pick:true},
-    {k:'자기차량손해(단독사고 포함)', amt:'', fee:0, noteK:'warn', note:'손해액의 20%(20~50만 원)는 자기부담금으로 공제된 뒤 지급돼요.', pick:false}
+    {k:'자동차상해', amt:'', fee:0, noteK:'tip', note:'자기신체사고 대신 자동차상해로 가입했어요', pick:true},
+    {k:'자기차량손해(단독사고 포함)', amt:'', fee:0, noteK:'warn', note:'손해액의 20%(20~50만 원) 자기부담금 공제', pick:false}
   ],
   ex:[
     {k:'무보험차상해', amt:'', fee:0, noteK:'ok', note:'무보험차·뺑소니 차량과 사고 났을 때 내 몸을 5억 원까지 보장해요.', pick:false},
@@ -251,26 +253,27 @@ const telOf = ph => String(ph || '').replace(/[^\d+]/g, '');
 const netOf = d => Math.max(0, (Number(d.tot) || 0) - (Number(d.ded) || 0));
 
 function fbar(d) {
-  return `<div class="fbar"><span>실 납입하실 보험료</span><b>${won(netOf(d))}<small>원</small></b></div>`;
+  const no = String(d.car && d.car.no || '').trim();
+  return `<div class="fbar">${no ? `<span class="fbar-no" aria-label="차량번호">${esc(no)}</span>` : ''}<span class="fbar-lb">실 납입 보험료</span><b class="fbar-amt">${won(netOf(d))}<small>원</small></b></div>`;
 }
-function coNote(r) {
-  if (!String(r.note || '').trim()) return '';
-  if (r.noteK === 'tip' || r.noteK === 'warn') return `<div class="co ${r.noteK}"><span class="badge-r">${r.noteK === 'tip' ? '추천' : '주의'}</span><p>${bld(r.note)}</p></div>`;
-  return `<div class="co ok">${CI}<p>${bld(r.note)}</p></div>`;
-}
-function covCard(r) {
-  const fee = Number(r.fee) > 0 ? `<span class="cov-f">${won(r.fee)}원</span>` : '';
-  return `<div class="c cov${r.pick ? ' pick' : ''}"><div class="cov-h"><span class="cov-k">${esc(r.k || '담보')}</span>${fee}</div>${String(r.amt || '').trim() ? `<div class="cov-a">${esc(r.amt)}</div>` : ''}${coNote(r)}</div>`;
+function covRow(r) {
+  const nk = r.noteK === 'warn' || r.noteK === 'tip';
+  const nt = String(r.note || '').trim();
+  const fee = Number(r.fee) > 0 ? `<span class="cf">${won(r.fee)}원</span>` : '';
+  return `<div class="covr${r.pick ? ' pick' : ''}"><div class="covr-l"><div class="covr-k">${esc(r.k || '담보')}${r.pick ? '<span class="mini-pick">추천</span>' : ''}</div>${String(r.amt || '').trim() ? `<div class="covr-a">${esc(r.amt)}</div>` : ''}${nk && nt ? `<div class="covr-n ${r.noteK}">${bld(nt)}</div>` : ''}</div>${fee}</div>`;
 }
 
-/* ---------- 6장 ---------- */
+/* ---------- 4장 ---------- */
 function c1(d) {
+  const no = String(d.car.no || '').trim();
+  const cn = String(d.car.name || '').trim();
+  const spec = [d.car.year, d.car.fuel].map(s => String(s || '').trim()).filter(Boolean).join(' · ');
   return `<div class="cv-top"><span class="brand">DB손해보험</span><span class="brandsub">자동차보험 가입 제안서</span></div>
   <div class="c hero">
     <span class="pill">가입 제안서</span>
     <div class="to">${esc(d.n)} <small>고객님</small></div>
     <div class="prod">${esc(d.prod)}</div>
-    <div class="carline"><div class="carname">${esc(d.car.name)}</div><div class="carno">${esc(d.car.no)} · ${esc(d.car.year)} · ${esc(d.car.fuel)}</div></div>
+    <div class="carline">${no ? `<div class="plate"><span class="plate-lb">차량번호</span><b class="plate-no">${esc(no)}</b></div>` : ''}${cn ? `<div class="carname">${esc(cn)}</div>` : ''}${spec ? `<div class="carspec">${esc(spec)}</div>` : ''}</div>
     <dl class="rows">
       <div><dt>보험기간</dt><dd>${esc(dLong(d.from))} ~ ${esc(dLong(d.to))}</dd></div>
       <div><dt>운전자</dt><dd>${esc(d.drv.scope)}<br>${esc(d.drv.age)}</dd></div>
@@ -287,18 +290,49 @@ function c1(d) {
 
 function c2(d) {
   return fbar(d) + `
-  <div class="hd2"><h2>보험료 한눈에 보기</h2><p>주행거리 정산금까지 반영한 실제 납입 금액이에요</p></div>
-  <div class="c">
-    <h3 class="st">보험료 계산</h3>
-    <div class="calc">
-      <div class="cr"><span>총보험료</span><b>${won(d.tot)}원</b></div>
-      <div class="cr minus"><span>주행거리 정산금</span><b>− ${won(d.ded)}원</b></div>
-      <div class="cr total"><span>실 납입하실 보험료</span><b>${won(netOf(d))}원</b></div>
+  <div class="hd2"><h2>전체 가입 담보 · 보험료</h2><p>가입하신 담보와 적용 보험료를 한눈에 정리했어요</p></div>
+  <div class="c covlist">
+    <div class="grp">핵심 배상 · 자차</div>
+    ${d.cv.map(covRow).join('')}
+    <div class="grp">무보험 · 긴급출동 · 부가담보</div>
+    ${d.ex.map(covRow).join('')}
+    <div class="sum">
+      <div><span>총보험료</span><b>${won(d.tot)}원</b></div>
+      <div class="minus"><span>주행거리 정산금</span><b>− ${won(d.ded)}원</b></div>
+      <div class="total"><span>실 납입하실 보험료</span><b>${won(netOf(d))}원</b></div>
     </div>
-    <div class="co ok">${CI}<p>전 계약 주행거리 정산금 <b>${won(d.ded)}원</b>을 반영하면 <b>${won(netOf(d))}원</b>만 납입하시면 돼요.</p></div>
+  </div>
+  <p class="fn">대물배상 한도는 '대물배상 가입금액 확장담보 특약' 기준이에요. 세부 보상 조건은 약관을 따라요.</p>`;
+}
+
+function c3(d) {
+  return fbar(d) + `
+  <div class="hd2"><h2>운전자 제한 · 면책 · 특약</h2><p>이 조건을 벗어나면 보상되지 않을 수 있어요</p></div>
+  <div class="c">
+    <div class="drv2">
+      <div><em>운전자 범위</em><b>${esc(d.drv.scope)}</b></div>
+      <div><em>운전자 연령</em><b>${esc(d.drv.age)}</b></div>
+    </div>
+    <div class="warnline"><span class="badge-r">면책 주의</span><p>운전자 범위·연령 조건을 벗어난 사람이 운전하면 사고가 나도 <b>보험금이 지급되지 않을 수 있어요.</b></p></div>
   </div>
   <div class="c">
-    <h3 class="st">차량 정보</h3>
+    <h3 class="st">적용 특약 <small>${d.sp.length}개</small></h3>
+    <ul class="sp2">${d.sp.map(r => `<li><b>${esc(r.k)}</b>${String(r.d || '').trim() ? `<span>${esc(r.d)}</span>` : ''}</li>`).join('')}</ul>
+  </div>
+  <p class="fn">음주운전·무면허운전·사고 후 조치 미이행 등은 보상되지 않아요. 세부 면책 사항은 약관을 따릅니다.</p>`;
+}
+
+function c4(d) {
+  const tel = telOf(d.a.ph);
+  const sms = 'sms:' + tel + '?body=' + encodeURIComponent('안녕하세요. 자동차보험 가입 제안서 확인하고 연락드립니다.');
+  const memo = String(d.memo || '').trim();
+  const no = String(d.car.no || '').trim();
+  const cn = String(d.car.name || '').trim();
+  const sub = [no, cn].filter(Boolean).map(esc).join(' · ');
+  return fbar(d) + `
+  <div class="hd2"><h2>차량 상세 · 요율 · 담당자</h2><p>확인 후 편하게 연락 주세요</p></div>
+  <div class="c">
+    <div class="strow"><h3 class="st">차량 정보</h3>${sub ? `<span class="stsub">${sub}</span>` : ''}</div>
     <div class="kv2">
       <div><em>차량가액</em><b>${esc(d.car.val)}</b></div>
       ${String(d.car.acc || '').trim() ? `<div><em>부속품</em><b>${esc(d.car.acc)}</b></div>` : ''}
@@ -307,9 +341,7 @@ function c2(d) {
       <div><em>사용용도</em><b>${esc(d.car.use)}</b></div>
       <div><em>모델등급</em><b>${esc(d.car.grade)}</b></div>
     </div>
-  </div>
-  <div class="c">
-    <h3 class="st">할인·요율</h3>
+    <div class="strow mt"><h3 class="st">할인 · 요율</h3></div>
     <div class="kvr">
       <div><em>할인할증</em><b>${esc(d.rate.adj)}</b></div>
       <div><em>3년간 사고</em><b>${esc(d.rate.acc3)}</b></div>
@@ -317,68 +349,23 @@ function c2(d) {
       <div><em>법규위반</em><b>${esc(d.rate.law)}</b></div>
       <div><em>물적사고할증금액</em><b>${esc(d.rate.prop)}</b></div>
     </div>
-    <div class="co ok">${CI}<p>사고 이력은 할증에, 법규위반 할인그룹과 주행거리 후할인은 할인에 반영됐어요.</p></div>
-  </div>`;
-}
-
-function c3(d) {
-  return fbar(d) + `
-  <div class="hd2"><h2>핵심 배상 · 자차 보장</h2><p>다른 사람과 내 차, 내 몸을 지키는 담보예요</p></div>
-  ${d.cv.map(covCard).join('')}
-  <p class="fn">대물배상 금액은 가입하신 '대물배상 가입금액 확장담보 특약' 기준이에요.</p>`;
-}
-
-function c4(d) {
-  return fbar(d) + `
-  <div class="hd2"><h2>무보험 · 긴급출동 · 부가담보</h2><p>사고 때 바로 쓰는 서비스와 추가 보장이에요</p></div>
-  ${d.ex.map(covCard).join('')}`;
-}
-
-function c5(d) {
-  return fbar(d) + `
-  <div class="hd2"><h2>운전자 제한 · 꼭 확인</h2><p>이 조건을 벗어나면 보상되지 않을 수 있어요</p></div>
-  <div class="c">
-    <div class="drv"><em>운전자 범위</em><b>${esc(d.drv.scope)}</b><span>${esc(d.n)} 님 한 분만 운전할 수 있어요.</span></div>
-    <div class="drv"><em>운전자 연령</em><b>${esc(d.drv.age)}</b><span>이 연령에 해당하지 않는 사람은 운전할 수 없어요.</span></div>
-    <div class="co warn"><span class="badge-r">면책 주의</span><p>이 범위를 벗어난 사람이 운전하면 사고가 나도 <b>보험금이 지급되지 않을 수 있어요.</b></p></div>
   </div>
   <div class="c">
-    <h3 class="st">주요 특약</h3>
-    <ul class="sp">${d.sp.map(r => `<li>${CI}<div><b>${esc(r.k)}</b>${String(r.d || '').trim() ? `<span>${esc(r.d)}</span>` : ''}</div></li>`).join('')}</ul>
-  </div>
-  <div class="c"><div class="co warn plain"><span class="badge-r">주의</span><p>음주운전·무면허운전·사고 후 조치 미이행 등은 보상되지 않아요. 세부 보상 조건과 면책 사항은 약관을 따릅니다.</p></div></div>`;
-}
-
-function c6(d) {
-  const tel = telOf(d.a.ph);
-  const sms = 'sms:' + tel + '?body=' + encodeURIComponent('안녕하세요. 자동차보험 가입 제안서 확인하고 연락드립니다.');
-  const memo = String(d.memo || '').trim();
-  return fbar(d) + `
-  <div class="hd2"><h2>가입 진행 · 담당자</h2><p>확인 후 편하게 연락 주세요</p></div>
-  <div class="c">
-    <h3 class="st">가입 진행 순서</h3>
-    <ol class="steps">
-      <li><i>1</i><div><b>제안 내용 확인</b><span>보장·보험료·운전자 범위를 확인해 주세요.</span></div></li>
-      <li><i>2</i><div><b>전화·문자로 연락</b><span>궁금한 점이나 가입 의사를 알려 주세요.</span></div></li>
-      <li><i>3</i><div><b>가입 진행</b><span>확인 후 계약 절차를 안내해 드려요.</span></div></li>
-    </ol>
-  </div>
-  ${memo ? `<div class="c memo"><div class="mt">담당자 메모</div><p>${nl(memo)}</p></div>` : ''}
-  <div class="c agent">
+    <div class="steps2"><span><i>1</i>제안 확인</span><span><i>2</i>전화·문자 연락</span><span><i>3</i>가입 진행</span></div>
+    <div class="ag-top"><span class="ag-nm">${esc(d.a.nm)}</span><span class="ag-ph">${esc(d.a.ph)}</span></div>
     <div class="ag-org">${esc(d.a.org)}</div>
-    <div class="ag-nm">${esc(d.a.nm)}</div>
-    <div class="ag-ph">${esc(d.a.ph)}</div>
     <div class="agb">
       <a class="btn g" href="tel:${tel}">전화하기</a>
       <a class="btn o" href="${sms}">문자하기</a>
     </div>
+    ${memo ? `<div class="memo2"><b>담당자 메모</b>${nl(memo)}</div>` : ''}
   </div>
   <p class="fn">이 제안서는 가입 설계 내용을 안내하는 자료예요. 실제 보험료와 보장은 심사·약관·가입 조건에 따라 달라질 수 있고, 보험금 지급 여부와 지급액은 약관과 실제 사고 내용에 따라 결정됩니다.</p>`;
 }
 
 function deck(d) {
   d = norm(d);
-  const S = [c1(d), c2(d), c3(d), c4(d), c5(d), c6(d)];
+  const S = [c1(d), c2(d), c3(d), c4(d)];
   const chev = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
   return `<div class="deck" data-ag>
   <div class="track" tabindex="0">${S.map((h, i) => `<section class="cd cd${i + 1}" data-i="${i}" aria-label="${i + 1} / ${S.length} 카드">${h}</section>`).join('')}</div>
@@ -472,7 +459,7 @@ function kakao(d, link) {
   L.push(`${d.n} 고객님, 안녕하세요.`);
   L.push(`DB손해보험 ${d.a.nm}입니다.`);
   L.push('');
-  L.push('준비해 드린 자동차보험 가입 제안서를 카드뉴스 6장으로 정리했습니다.');
+  L.push('준비해 드린 자동차보험 가입 제안서를 카드뉴스 4장으로 정리했습니다.');
   L.push('');
   L.push(`🚗 ${d.car.name} (${d.car.no})`);
   L.push(`📅 ${dShort(d.from)} ~ ${dShort(d.to)}`);
