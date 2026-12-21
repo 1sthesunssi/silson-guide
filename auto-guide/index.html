@@ -179,27 +179,24 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const won = n => { const x = Math.round(Number(n) || 0); return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
 const CI = '<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#16A34A"/><path d="M7 12.4l3.3 3.3L17 9.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-/* ---------- 박미숙 고객님 실제 설계 기본값 ---------- */
-const BASE = {
-  a: {nm:'김희정', org:'DB손해보험 동대문사업단 동대문BPA지점', ph:'010-7457-3252'},
-  n:'박미숙', nph:'010-****-5842',
-  prod:'프로미카개인용(프리미어형)',
-  des:'23014151-G-12-0006 (프리미어)',
-  from:'2026-12-16', to:'2027-12-16',
-  car:{no:'37나9482', name:'올 뉴 쏘울 1.6 GDI', year:'2014년식', fuel:'가솔린', use:'출퇴근 및 가정용', val:'337만 원', acc:'블랙박스 2만 원', grade:'19등급'},
-  drv:{scope:'기명피보험자 1인 한정', age:'만 48세 이상 한정'},
-  rate:{adj:'08Z (101.5%)', acc3:'3년 4건 / 최근 1년 1건', career:'3년 이상', law:'-10.3% (할인그룹)', prop:'200만 원'},
+/* ---------- 공용 기본 틀 (고객 정보 없음 · 담보 설명·특약만) ---------- */
+const TPL = {
+  a: {nm:'', org:'', ph:''},
+  n:'', nph:'', prod:'', des:'', from:'', to:'', memo:'',
+  car:{no:'', name:'', year:'', fuel:'', use:'', val:'', acc:'', grade:''},
+  drv:{scope:'', age:''},
+  rate:{adj:'', acc3:'', career:'', law:'', prop:''},
   cv:[
-    {k:'대인배상Ⅰ', amt:'자배법 시행령 한도', fee:440370, noteK:'ok', note:'교통사고로 다른 사람을 다치게 했을 때 기본으로 보상해요.'},
-    {k:'대인배상Ⅱ', amt:'1인당 무한', fee:777860, noteK:'ok', note:'다른 사람의 부상·사망·후유장해를 한도 없이 보장해요.'},
-    {k:'대물배상', amt:'1사고당 3억 원', fee:1315700, noteK:'ok', note:'다른 사람의 차량·재산 피해를 1사고당 3억 원까지 보상해요.'},
-    {k:'자동차상해', amt:'사망 1억 / 부상 5천만 / 후유장해 1억', fee:88740, noteK:'tip', note:'자기신체사고 대신 자동차상해로 가입했어요. 내 몸의 사망·부상·후유장해를 1억 / 5천만 / 1억 한도로 보장해요.', pick:true},
-    {k:'자기차량손해(단독사고 포함)', amt:'1사고당 337만 원', fee:395500, noteK:'warn', note:'손해액의 20%(20~50만 원)는 자기부담금으로 공제된 뒤 지급돼요.'}
+    {k:'대인배상Ⅰ', amt:'', fee:0, noteK:'ok', note:'교통사고로 다른 사람을 다치게 했을 때 기본으로 보상해요.', pick:false},
+    {k:'대인배상Ⅱ', amt:'', fee:0, noteK:'ok', note:'다른 사람의 부상·사망·후유장해를 한도 없이 보장해요.', pick:false},
+    {k:'대물배상', amt:'', fee:0, noteK:'ok', note:'다른 사람의 차량·재산 피해를 1사고당 3억 원까지 보상해요.', pick:false},
+    {k:'자동차상해', amt:'', fee:0, noteK:'tip', note:'자기신체사고 대신 자동차상해로 가입했어요. 내 몸의 사망·부상·후유장해를 1억 / 5천만 / 1억 한도로 보장해요.', pick:true},
+    {k:'자기차량손해(단독사고 포함)', amt:'', fee:0, noteK:'warn', note:'손해액의 20%(20~50만 원)는 자기부담금으로 공제된 뒤 지급돼요.', pick:false}
   ],
   ex:[
-    {k:'무보험차상해', amt:'1인당 5억 원', fee:14760, noteK:'ok', note:'무보험차·뺑소니 차량과 사고 났을 때 내 몸을 5억 원까지 보장해요.'},
-    {k:'프로미카SOS', amt:'긴급출동 6회 · 긴급견인 40km', fee:29500, noteK:'ok', note:'긴급출동서비스 6회, 긴급견인은 40km까지 이용할 수 있어요.'},
-    {k:'부가담보', amt:'보행자사고 변호사자문비용지원 · 성형 및 치아보철지원금', fee:3790, noteK:'ok', note:'보행자 사고 시 변호사 자문 비용을 지원하고, 사고로 인한 성형·치아보철을 지원해요. 세부 기준은 약관을 따라요.'}
+    {k:'무보험차상해', amt:'', fee:0, noteK:'ok', note:'무보험차·뺑소니 차량과 사고 났을 때 내 몸을 5억 원까지 보장해요.', pick:false},
+    {k:'프로미카SOS', amt:'', fee:0, noteK:'ok', note:'긴급출동서비스 6회, 긴급견인은 40km까지 이용할 수 있어요.', pick:false},
+    {k:'부가담보', amt:'', fee:0, noteK:'ok', note:'보행자 사고 시 변호사 자문 비용을 지원하고, 사고로 인한 성형·치아보철을 지원해요. 세부 기준은 약관을 따라요.', pick:false}
   ],
   sp:[
     {k:'기명피보험자1인한정', d:'계약자 본인 한 명만 운전할 수 있어요'},
@@ -212,18 +209,39 @@ const BASE = {
     {k:'품질인증부품(신)', d:'수리할 때 품질인증 부품을 사용해요'},
     {k:'주행거리환급금대체납입특약', d:'주행거리 환급금을 보험료 납입에 대체해요'}
   ],
-  tot:3066220, ded:462070, memo:''
+  tot:0, ded:0
 };
 
+function mergeRow(x, t) {
+  const base = t ? clone(t) : {k:'', amt:'', fee:0, noteK:'ok', note:'', pick:false};
+  if (x == null || x === 0 || x === '') return base;
+  if (Array.isArray(x)) {
+    return {k: String(x[0] || ''), amt: String(x[1] || ''), fee: Math.max(0, Number(x[2]) || 0), noteK: x[3] || 'ok', note: String(x[4] || ''), pick: !!x[5]};
+  }
+  if (typeof x === 'object') {
+    if ('amt' in x || 'noteK' in x || 'note' in x || 'fee' in x) {
+      return {k: String(x.k != null ? x.k : base.k), amt: String(x.amt || ''), fee: Math.max(0, Number(x.fee) || 0), noteK: x.noteK || 'ok', note: String(x.note || ''), pick: !!x.pick};
+    }
+    const r = clone(base);
+    if (x.a != null) r.amt = String(x.a);
+    if (x.f != null) r.fee = Math.max(0, Number(x.f) || 0);
+    if (x.n != null) r.note = String(x.n);
+    if (x.k != null) r.noteK = String(x.k);
+    if (x.p != null) r.pick = !!x.p;
+    return r;
+  }
+  return base;
+}
+
 function norm(d) {
-  const o = clone(BASE); d = d || {};
+  d = d || {};
+  const o = clone(TPL);
   ['n','nph','prod','des','from','to','memo'].forEach(k => { if (d[k] != null) o[k] = String(d[k]); });
   ['tot','ded'].forEach(k => { if (d[k] != null && d[k] !== '') o[k] = Math.max(0, Math.round(Number(String(d[k]).replace(/[^\d-]/g, '')) || 0)); });
-  ['a','car','drv','rate'].forEach(k => { if (d[k] && typeof d[k] === 'object') o[k] = Object.assign(o[k], d[k]); });
-  const rows = (list, extra) => Array.isArray(list) ? list.map(r => Object.assign({k:'', amt:'', fee:0, note:'', noteK:'ok'}, extra ? {pick:false} : {}, r)) : null;
-  const cv = rows(d.cv, true); if (cv) o.cv = cv;
-  const ex = rows(d.ex); if (ex) o.ex = ex;
-  if (Array.isArray(d.sp)) o.sp = d.sp.filter(r => r && (r.k || r.d)).map(r => ({k:String(r.k || ''), d:String(r.d || '')}));
+  ['a','car','drv','rate'].forEach(k => { if (d[k] && typeof d[k] === 'object') Object.keys(o[k]).forEach(f => { if (d[k][f] != null) o[k][f] = String(d[k][f]); }); });
+  if (Array.isArray(d.cv)) o.cv = d.cv.map((x, i) => mergeRow(x, TPL.cv[i]));
+  if (Array.isArray(d.ex)) o.ex = d.ex.map((x, i) => mergeRow(x, TPL.ex[i]));
+  if (Array.isArray(d.sp)) o.sp = d.sp.filter(r => r && (Array.isArray(r) ? (r[0] || r[1]) : (r.k || r.d))).map(r => Array.isArray(r) ? {k: String(r[0] || ''), d: String(r[1] || '')} : {k: String(r.k || ''), d: String(r.d || '')});
   return o;
 }
 
@@ -241,7 +259,7 @@ function coNote(r) {
   return `<div class="co ok">${CI}<p>${bld(r.note)}</p></div>`;
 }
 function covCard(r) {
-  const fee = String(r.fee).trim() !== '' && isFinite(Number(r.fee)) ? `<span class="cov-f">${won(r.fee)}원</span>` : '';
+  const fee = Number(r.fee) > 0 ? `<span class="cov-f">${won(r.fee)}원</span>` : '';
   return `<div class="c cov${r.pick ? ' pick' : ''}"><div class="cov-h"><span class="cov-k">${esc(r.k || '담보')}</span>${fee}</div>${String(r.amt || '').trim() ? `<div class="cov-a">${esc(r.amt)}</div>` : ''}${coNote(r)}</div>`;
 }
 
@@ -410,16 +428,30 @@ function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); const t = atob(
 async function pipe(bytes, Stream, fmt) { const r = new Blob([bytes]).stream().pipeThrough(new Stream(fmt)); return new Uint8Array(await new Response(r).arrayBuffer()); }
 function compact(d) {
   d = norm(d);
-  const o = {v: 1};
-  ['n','nph','prod','des','from','to','memo'].forEach(k => { if (d[k] !== NB[k]) o[k] = d[k]; });
-  ['tot','ded'].forEach(k => { if (d[k] !== NB[k]) o[k] = d[k]; });
-  ['a','car','drv','rate'].forEach(k => { const x = {}; Object.keys(NB[k]).forEach(f => { if (String(d[k][f]) !== String(NB[k][f])) x[f] = d[k][f]; }); if (Object.keys(x).length) o[k] = x; });
-  if (JSON.stringify(d.cv) !== JSON.stringify(NB.cv)) o.cv = d.cv;
-  if (JSON.stringify(d.ex) !== JSON.stringify(NB.ex)) o.ex = d.ex;
-  if (JSON.stringify(d.sp) !== JSON.stringify(NB.sp)) o.sp = d.sp;
+  const o = {v: 2};
+  ['n','nph','prod','des','from','to','memo'].forEach(k => { if (d[k] !== TPL[k]) o[k] = d[k]; });
+  if (d.tot !== TPL.tot) o.tot = d.tot;
+  if (d.ded !== TPL.ded) o.ded = d.ded;
+  ['a','car','drv','rate'].forEach(k => { const x = {}; Object.keys(TPL[k]).forEach(f => { if (String(d[k][f]) !== String(TPL[k][f])) x[f] = d[k][f]; }); if (Object.keys(x).length) o[k] = x; });
+  const rowWire = (arr, tpl) => arr.map((r, i) => {
+    const t = tpl[i];
+    if (t && r.k === t.k) {
+      const x = {};
+      if (String(r.amt) !== String(t.amt)) x.a = r.amt;
+      if (Number(r.fee) !== Number(t.fee)) x.f = Number(r.fee) || 0;
+      if (String(r.note) !== String(t.note)) x.n = r.note;
+      if ((r.noteK || 'ok') !== (t.noteK || 'ok')) x.k = r.noteK || '';
+      if (!!r.pick !== !!t.pick) x.p = r.pick ? 1 : 0;
+      return Object.keys(x).length ? x : 0;
+    }
+    return [r.k, r.amt, Number(r.fee) || 0, r.noteK || 'ok', r.note || '', r.pick ? 1 : 0];
+  });
+  o.cv = rowWire(d.cv, TPL.cv);
+  o.ex = rowWire(d.ex, TPL.ex);
+  const spWire = d.sp.map(r => [r.k, r.d]);
+  if (JSON.stringify(spWire) !== JSON.stringify(TPL.sp.map(r => [r.k, r.d]))) o.sp = spWire;
   return o;
 }
-const NB = norm(BASE);
 async function encode(d) {
   const raw = new TextEncoder().encode(JSON.stringify(compact(d)));
   if (typeof CompressionStream === 'function') { try { return 'z' + b64(await pipe(raw, CompressionStream, 'deflate-raw')); } catch (e) {} }
@@ -455,7 +487,7 @@ function kakao(d, link) {
   return L.join('\n');
 }
 
-return {BASE, norm, won, netOf, dLong, dShort, deck, initDeck, encode, decode, kakao, telOf};
+return {TPL, norm, won, netOf, dLong, dShort, deck, initDeck, encode, decode, kakao, telOf};
 })();
 
 (function () {
