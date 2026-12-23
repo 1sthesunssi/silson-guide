@@ -289,7 +289,7 @@ function c1(d) {
   <div class="paybox">
     <div class="pl">실 납입하실 보험료</div>
     <div class="pa">${won(netOf(d))}<small>원</small></div>
-    <div class="ps">총보험료 ${won(d.tot)}원 − ${esc(d.dedLabel || '주행거리 정산')} ${won(d.ded)}원</div>
+    ${d.ded > 0 ? `<div class="ps">총보험료 ${won(d.tot)}원 − ${esc(d.dedLabel || '주행거리 정산')} ${won(d.ded)}원</div>` : ''}
   </div>
   ${memo ? `<div class="memo2 memo-top"><b>담당자 메모</b>${nl(memo)}</div>` : ''}
   <div class="who"><b>${esc(d.a.nm)}</b> · ${esc(d.a.org)}</div>`;
@@ -305,7 +305,7 @@ function c2(d) {
     ${d.ex.map(covRow).join('')}
     <div class="sum">
       <div><span>총보험료</span><b>${won(d.tot)}원</b></div>
-      <div class="minus"><span>${esc(d.dedLabel || '주행거리 정산금')}</span><b>− ${won(d.ded)}원</b></div>
+      ${d.ded > 0 ? `<div class="minus"><span>${esc(d.dedLabel || '주행거리 정산금')}</span><b>− ${won(d.ded)}원</b></div>` : ''}
       <div class="total"><span>실 납입하실 보험료</span><b>${won(netOf(d))}원</b></div>
     </div>
   </div>
