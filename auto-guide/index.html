@@ -215,7 +215,7 @@ const TPL = {
     {k:'품질인증부품(신)', d:'수리할 때 품질인증 부품을 사용해요'},
     {k:'주행거리환급금대체납입특약', d:'주행거리 환급금을 보험료 납입에 대체해요'}
   ],
-  tot:0, ded:0
+  tot:0, ded:0, dedLabel:''
 };
 
 function mergeRow(x, t) {
@@ -244,6 +244,7 @@ function norm(d) {
   const o = clone(TPL);
   ['n','nph','prod','des','from','to','memo'].forEach(k => { if (d[k] != null) o[k] = String(d[k]); });
   ['tot','ded'].forEach(k => { if (d[k] != null && d[k] !== '') o[k] = Math.max(0, Math.round(Number(String(d[k]).replace(/[^\d-]/g, '')) || 0)); });
+  o.dedLabel = String(d.dedLabel || '').trim();
   ['a','car','drv','rate'].forEach(k => { if (d[k] && typeof d[k] === 'object') Object.keys(o[k]).forEach(f => { if (d[k][f] != null) o[k][f] = String(d[k][f]); }); });
   if (Array.isArray(d.cv)) o.cv = d.cv.map((x, i) => mergeRow(x, TPL.cv[i]));
   if (Array.isArray(d.ex)) o.ex = d.ex.map((x, i) => mergeRow(x, TPL.ex[i]));
@@ -288,7 +289,7 @@ function c1(d) {
   <div class="paybox">
     <div class="pl">실 납입하실 보험료</div>
     <div class="pa">${won(netOf(d))}<small>원</small></div>
-    <div class="ps">총보험료 ${won(d.tot)}원 − 주행거리 정산 ${won(d.ded)}원</div>
+    <div class="ps">총보험료 ${won(d.tot)}원 − ${esc(d.dedLabel || '주행거리 정산')} ${won(d.ded)}원</div>
   </div>
   ${memo ? `<div class="memo2 memo-top"><b>담당자 메모</b>${nl(memo)}</div>` : ''}
   <div class="who"><b>${esc(d.a.nm)}</b> · ${esc(d.a.org)}</div>`;
@@ -304,7 +305,7 @@ function c2(d) {
     ${d.ex.map(covRow).join('')}
     <div class="sum">
       <div><span>총보험료</span><b>${won(d.tot)}원</b></div>
-      <div class="minus"><span>주행거리 정산금</span><b>− ${won(d.ded)}원</b></div>
+      <div class="minus"><span>${esc(d.dedLabel || '주행거리 정산금')}</span><b>− ${won(d.ded)}원</b></div>
       <div class="total"><span>실 납입하실 보험료</span><b>${won(netOf(d))}원</b></div>
     </div>
   </div>
@@ -423,6 +424,7 @@ function compact(d) {
   ['n','nph','prod','des','from','to','memo'].forEach(k => { if (d[k] !== TPL[k]) o[k] = d[k]; });
   if (d.tot !== TPL.tot) o.tot = d.tot;
   if (d.ded !== TPL.ded) o.ded = d.ded;
+  if (d.dedLabel) o.dedLabel = d.dedLabel;
   ['a','car','drv','rate'].forEach(k => { const x = {}; Object.keys(TPL[k]).forEach(f => { if (String(d[k][f]) !== String(TPL[k][f])) x[f] = d[k][f]; }); if (Object.keys(x).length) o[k] = x; });
   const rowWire = (arr, tpl) => arr.map((r, i) => {
     const t = tpl[i];
@@ -468,7 +470,7 @@ function kakao(d, link) {
   L.push(`🚗 ${d.car.name} (${d.car.no})`);
   L.push(`📅 ${dShort(d.from)} ~ ${dShort(d.to)}`);
   L.push(`💰 실 납입하실 보험료 ${won(netOf(d))}원`);
-  if (d.ded > 0) L.push(`   (총보험료 ${won(d.tot)}원 − 주행거리 정산 ${won(d.ded)}원)`);
+  if (d.ded > 0) L.push(`   (총보험료 ${won(d.tot)}원 − ${d.dedLabel || '주행거리 정산'} ${won(d.ded)}원)`);
   L.push('');
   L.push('▶ 제안서 보기 (카드를 옆으로 넘겨 보세요)');
   L.push(link || '');
