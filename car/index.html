@@ -18,7 +18,7 @@
 <style>
 html,body{margin:0;background:#fff}
 /* 자동차보험 카드뉴스 (6장) — 고객 페이지·앱 미리보기 공용. 미리보기는 shadow root 안에서 쓰므로 :host 도 함께 선언 */
-:root,:host{color-scheme:light;--ink:#111;--sub:#4b5563;--mut:#6e7380;--g:#4a9e55;--gs:#f4f5f8;--r:#e0464b;--p:#5b3fd6;--pb:#8c73f0;--nb:#7a8297;--sh:calc(100dvh - 78px)}
+:root,:host{color-scheme:light;--ink:#111;--sub:#4b5563;--mut:#6e7380;--g:#4a9e55;--gs:#f4f5f8;--r:#e0464b;--p:#5b3fd6;--pb:#8c73f0;--nb:#7a8297;--sh:calc(100dvh - 126px)}
 :host{display:block}
 *{box-sizing:border-box;min-width:0}
 .wrap{max-width:560px;margin:0 auto;background:#fff;color:var(--ink);font:16px/1.42 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;word-break:keep-all}
@@ -52,8 +52,6 @@ h3{font-size:17px;font-weight:800;margin:16px 0 6px}
 .cb-price b{font-size:28px;font-weight:800;letter-spacing:-1px;color:var(--p)}
 .cb-price i{font-style:normal;font-size:19px;font-weight:700;margin-left:2px;color:var(--p)}
 .cb-pay{margin:6px 0 0;font-size:12.5px;color:#555;text-align:right}
-.mil{margin-top:10px;background:var(--pb);color:#fff;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.4;font-weight:600}
-.mil b{font-size:18px;color:#fff3a8;white-space:nowrap}
 .cb-hr{border:0;border-top:1px solid #e6e7eb;margin:10px 0 2px}
 .cb-cvh{font-size:13px;color:#8a8f98;font-weight:600;margin:6px 0 0}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:0 8px;padding:4px 0;border-bottom:1px solid #f0f1f4;line-height:1.35}
@@ -100,6 +98,24 @@ mark.hl{background:#fff176;color:inherit;padding:0 2px;border-radius:3px}
 .msg{padding:48px 24px;text-align:center;color:#444;line-height:1.6}.msg b{display:block;font-size:18px;color:#111;margin-bottom:6px}
 @media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}}
 
+.topbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;height:48px;padding:0 18px;background:#fff;border-bottom:1px solid #e6e7eb}
+.topbar .tp{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.topbar .tm{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.topbar .tm small{font-size:11px;color:var(--mut);font-weight:600}
+.topbar .tm b{font-size:17px;font-weight:800;color:var(--p)}
+.calc{margin-top:10px;border:2px solid var(--pb);border-radius:14px;padding:8px 12px;background:#f6f2ff}
+.cr1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 0;font-size:14px}
+.cr1 span{color:#444;font-weight:600}.cr1 b{font-weight:800;white-space:nowrap}
+.cr1.res{border-top:1.5px solid var(--pb);margin-top:4px;padding-top:6px}
+.cr1.res span{color:var(--p);font-weight:800}.cr1.res b{color:var(--p);font-size:20px}
+.calc p{margin:6px 0 0;font-size:11.5px;color:#555;line-height:1.4;font-weight:500}
+.gh{font-size:17px;font-weight:800;margin:16px 0 6px}
+.step+.gh{margin-top:8px}
+.sm{color:var(--r);font-size:15px}
+.ct2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:16px 0 0;font-size:12.5px;color:var(--sub)}
+.ct2 span{flex:1 1 100%}
+.cbtn{flex:1 1 0;text-align:center;text-decoration:none;font-size:14px;font-weight:700;color:var(--p);border:1.5px solid var(--pb);border-radius:12px;padding:9px 0;background:#fff}
+
 </style>
 </head>
 <body>
@@ -113,6 +129,17 @@ const DISC = '※ 본 문서는 제안서이므로 실제 보장 여부와 구�
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won = v => { const n = Number(String(v || '').replace(/[^\d]/g, '')); return n ? n.toLocaleString('ko-KR') : ''; };
 const s = v => String(v ?? '').trim();
+const num = v => Number(String(v || '').replace(/[^\d]/g, '')) || 0;
+const hasCalc = d => num(d.ml) > 0 && num(d.mp) > 0;
+const tel = PHONE => PHONE.replace(/\D/g, '');
+function calcBox(d) {
+  if (!hasCalc(d)) return '';
+  return `<div class="calc"><div class="cr1"><span>총보험료</span><b>${won(d.tot)} 원</b></div><div class="cr1"><span>− 주행거리 정산금</span><b>${won(d.ml)} 원</b></div><div class="cr1 res"><span>= 납입 보험료</span><b>${won(d.mp)} 원</b></div><p>* 전계약 주행거리 정산금액 ${esc(d.ml)} 원 사용 시, 납입하실 보험료 ${esc(d.mp)} 원</p></div>`;
+}
+function topBar(d) {
+  const [lab, v] = hasCalc(d) ? ['정산금 사용 시 납입', won(d.mp)] : ['총보험료', won(d.tot)];
+  return `<div class="topbar"><b class="tp">${esc(d.pl)}</b><span class="tm"><small>${lab}</small><b>${v}원</b></span></div>`;
+}
 
 /* 담보 이름으로 어느 장에 들어가는지 정한다 (b 배상 / s 상해·자차 / e 그 밖) */
 const grp = nm => /대인|대물/.test(nm) ? 'b' : /자동차상해|무보험|자기신체|자기차량|자손|자차/.test(nm) ? 's' : 'e';
@@ -159,7 +186,6 @@ const tbl = rows => `<div class="tb">${rows.map(([k, v]) => `<div><span>${esc(k)
 
 function cover(d) {
   const per = d.bp ? `<div class="cb-per"><span>보험기간</span><b>${esc(d.bp)}</b></div><hr class="cb-hr" style="margin:8px 0 10px">` : '';
-  const mil = d.ml && d.mp ? `<div class="mil">* 전계약 주행거리 정산금액 ${esc(d.ml)} 원 사용 시, 납입하실 보험료 <b>${esc(d.mp)} 원</b></div>` : '';
   const car = d.cn ? ` · ${esc(d.cn)}${d.yr ? ` (${esc(d.yr.replace(/년$/, ''))}년)` : ''}` : '';
   const dv2 = d.dv.filter(([k]) => /운전가능범위|운전가능연령/.test(k));
   const meta = [d.mat && `물적사고할증금액 ${esc(d.mat)}`, d.dn && `설계번호 ${esc(d.dn)}`].filter(Boolean).map(t => `<span>${t}</span>`).join('');
@@ -171,7 +197,7 @@ function cover(d) {
 ${d.pr ? `<p class="cb-prod">${esc(d.pr)}${d.same ? ' <span class="same">동일증권</span>' : ''}</p>` : ''}
 <div class="cb-card">${per}
  <div class="cb-head"><p class="cb-plabel">총보험료</p><div class="cb-price"><b>${won(d.tot)}</b><i>원</i></div></div>
- ${d.ft ? `<p class="cb-pay">초회보험료 ${esc(d.ft)}</p>` : ''}${mil}
+ ${d.ft ? `<p class="cb-pay">초회보험료 ${esc(d.ft)}</p>` : ''}${calcBox(d)}
  <hr class="cb-hr"><p class="cb-cvh">가입담보 · 보험가입금액</p>
  ${d.cov.map(r => { const [a, b] = amt2(r.am); return `<div class="row"><span>${esc(r.nm)}</span><b>${a}</b>${b ? `<i class="tl">${b}</i>` : ''}</div>`; }).join('')}
  ${dv2.length ? tbl(dv2) : ''}
@@ -187,29 +213,31 @@ function deck(d) {
   const G = {b: [], s: [], e: []}; d.cov.forEach(r => G[grp(r.nm)].push(r));
   const parts = [cover(d)];
   const items = a => `<div class="items">${a.map(row).join('')}</div>`;
-  if (G.b.length) parts.push(slide('가입담보 및 보험료 1', '대인배상 · 대물배상', items(G.b)
+  const nm2 = a => a.map(r => esc(r.nm.replace(/\(.*\)$/, ''))).join(' · ');
+  let body = '';
+  if (G.b.length) body += `<h3 class="gh">대인배상 · 대물배상</h3>${items(G.b)}`
     + '<p class="easy">자동차 사고로 다른 사람을 다치게 하거나(대인), 다른 사람의 차·물건에 손해를 입혔을 때(대물) 보상하는 담보예요. 대인배상Ⅰ은 법에서 정한 한도까지, 대인배상Ⅱ는 그 한도를 넘는 부분을 보상해요.</p>'
-    + d.nt.map(t => `<p class="note u">${esc(t)}</p>`).join('') + (d.mat ? `<p class="note">물적사고할증금액 : ${esc(d.mat)}</p>` : '')));
+    + d.nt.map(t => `<p class="note u">${esc(t)}</p>`).join('') + (d.mat ? `<p class="note">물적사고할증금액 : ${esc(d.mat)}</p>` : '');
   if (G.s.length) {
     const ph = SANG.filter(([re]) => G.s.some(r => re.test(r.nm))).map(x => x[1]);
-    parts.push(slide('가입담보 및 보험료 2', G.s.map(r => esc(r.nm.replace(/\(.*\)$/, ''))).join(' · '), items(G.s)
-      + (ph.length ? `<p class="easy">${ph.join(', ')} 보상하는 담보예요.</p>` : '')
-      + (d.tv ? `<p class="note">총 차량가액 ${esc(d.tv)}${d.ta ? ` (부속품가액 ${esc(d.ta)})` : ''}</p>` : '')));
+    body += `<h3 class="gh">${nm2(G.s)}</h3>${items(G.s)}` + (ph.length ? `<p class="easy">${ph.join(', ')} 보상하는 담보예요.</p>` : '')
+      + (d.tv ? `<p class="note">총 차량가액 ${esc(d.tv)}${d.ta ? ` (부속품가액 ${esc(d.ta)})` : ''}</p>` : '');
   }
   if (G.e.length) {
     const sos = G.e.find(r => /SOS|긴급/.test(r.nm)), m1 = sos && sos.am.match(/\((\d+)\)\s*회/), m2 = sos && sos.am.match(/(\d+)\s*Km/i);
     const ez = sos && m1 && m2 ? `긴급출동서비스는 보험기간 동안 ${m1[1]}회까지 쓸 수 있고, 긴급견인은 ${m2[1]}Km까지예요. 서비스 내용은 담당자에게 문의해 주세요.` : '';
-    const sum = tbl([['총보험료', won(d.tot) + ' 원'], d.ft && ['초회보험료', d.ft], d.ml && d.mp && ['주행거리 정산금 사용 시', `* 전계약 주행거리 정산금액 ${d.ml} 원 사용 시, 납입하실 보험료 ${d.mp} 원`]].filter(Boolean));
-    parts.push(slide('가입담보 및 보험료 3', G.e.map(r => esc(r.nm)).join(' · '), items(G.e) + (ez ? `<p class="easy">${esc(ez)}</p>` : '') + `<div style="margin-top:14px">${sum}</div>`));
+    body += `<h3 class="gh">${G.e.map(r => esc(r.nm)).join(' · ')}</h3>${items(G.e)}` + (ez ? `<p class="easy">${esc(ez)}</p>` : '');
   }
+  if (body) parts.push(`<div class="slide"><section><p class="step">가입담보 및 보험료</p>${body}</section></div>`);
   if (d.dv.length || d.sp.length) {
     const ez = easyDrive(d.dv);
     parts.push(slide('특별약관', '운전 범위와 특별약관', (d.dv.length ? tbl(d.dv) : '') + (ez ? `<p class="easy">${esc(ez)}</p>` : '')
       + (d.sp.length ? `<h3>특별약관</h3><p class="sp">${d.sp.map(t => /UBI|안전운전/i.test(t) && /\d/.test(t) ? `<mark class="hl">${esc(t)}</mark>` : esc(t)).join('<i>|</i>')}</p>` : '')));
   }
-  if (d.car.length || d.rt.length) parts.push(`<div class="slide"><section>${d.car.length ? `<h3 class="vh" style="margin-top:0">차량사항</h3>${tbl(d.car)}` : ''}${d.rt.length ? `<h3 class="vh">적용요율 관련사항${d.same ? ' <span style="color:var(--r);font-size:15px">(동일증권)</span>' : ''}</h3>${tbl(d.rt)}` : ''}
-<p class="ctl">${esc(AGENT)} ${esc(PHONE)}</p><p class="disc">${esc(DISC)}</p></section></div>`);
-  return `<div class="wrap"><div class="deck" id="deck">${parts.join('')}</div><nav class="nav"><button id="prev" aria-label="이전 카드">이전</button><div><div class="dots" id="dots"></div><div class="cnt2" id="cnt"></div></div><button id="next" aria-label="다음 카드">다음</button></nav></div>`;
+  const phone = tel(PHONE);
+  parts.push(`<div class="slide"><section>${d.car.length ? `<h3 class="vh" style="margin-top:0">차량사항</h3>${tbl(d.car)}` : ''}${d.rt.length ? `<h3 class="vh">적용요율 관련사항${d.same ? ' <span class="sm">(동일증권)</span>' : ''}</h3>${tbl(d.rt)}` : ''}
+<div class="ct2"><span>${esc(AGENT)} ${esc(PHONE)}</span><a class="cbtn" href="tel:${phone}">전화하기</a><a class="cbtn" href="sms:${phone}">문자하기</a></div><p class="disc">${esc(DISC)}</p></section></div>`);
+  return `<div class="wrap">${topBar(d)}<div class="deck" id="deck">${parts.join('')}</div><nav class="nav"><button id="prev" aria-label="이전 카드">이전</button><div><div class="dots" id="dots"></div><div class="cnt2" id="cnt"></div></div><button id="next" aria-label="다음 카드">다음</button></nav></div>`;
 }
 
 /* root: document 또는 shadow root. 다시 부르면 이전 이벤트를 지운다 */
